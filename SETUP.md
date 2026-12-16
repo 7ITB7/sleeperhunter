@@ -7,7 +7,7 @@ Every marketplace is optional. Start with the easy ones and add eBay when you ha
 | Marketplace | What it finds | What you need | Time |
 |---|---|---|---|
 | Reverb | Music gear listed under what the same model usually asks | Nothing | 0 min |
-| GSA Auctions | Government surplus lots with few bidders, priced against eBay | Free api.data.gov key (DEMO_KEY works for a few tries) | 2 min |
+| GSA Auctions | Government surplus lots with few bidders, priced against eBay | Free api.data.gov key + the relay from step 4 | 2 min after the relay |
 | Discogs | The cheapest copy of a record far under Discogs' own suggested price | Free Discogs token, plus your Discogs seller settings filled in | 5 min |
 | eBay | New Buy It Now listings far under up to 150 live listings of the same thing, plus misspelled listings | Free eBay developer keys + a free Cloudflare relay | 20 min |
 | AI (optional) | Second Sight, Comp Check, Break the lot | OpenRouter key (or Anthropic key) | 2 min |
@@ -23,9 +23,9 @@ Settings → Reverb → **Test Reverb**. If it says ✓, you're done. If it fail
 ## 2. GSA Auctions (government surplus)
 
 1. Go to https://api.data.gov/signup/ and enter your name and email. The key arrives by email right away.
-2. Settings → GSA Auctions → paste the key → **Test GSA**.
+2. Settings → GSA Auctions → paste the key → **Test GSA**. GSA doesn't answer web pages directly, so this works once your relay (step 4) is saved.
 
-Without the relay, GSA hits are "sleepers": lots matching your words with zero or one bidder. With the relay and an "eBay search used to price it" on the watch, each lot's current bid is compared with live eBay prices. Remember GSA items are usually pick-up only. The pick-up city shows on each hit.
+Without an eBay search on the watch, GSA hits are "sleepers": lots matching your words with zero or one bidder. With an "eBay search used to price it" on the watch and eBay keys on the relay, each lot's current bid is compared with live eBay prices. Remember GSA items are usually pick-up only. The pick-up city shows on each hit.
 
 ## 3. Discogs (records)
 

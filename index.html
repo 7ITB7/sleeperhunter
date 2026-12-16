@@ -369,7 +369,7 @@ nav.tabs button.on::before{content:"";position:absolute;top:0;width:22px;height:
   </div>
   <div class="card set-src">
     <h3><span class="src gsa">GSA Auctions</span><span class="st" id="stGsa"></span></h3>
-    <p>Federal government surplus: tools, electronics, vehicles, lab gear. Free key from api.data.gov. It works with the word DEMO_KEY for a few tries a day.</p>
+    <p>Federal government surplus: tools, electronics, vehicles, lab gear. Free key from api.data.gov (DEMO_KEY works for a few tries a day). GSA doesn't answer web pages directly, so it also needs your relay below.</p>
     <label class="f"><span>api.data.gov key</span><input type="password" id="sGsa" placeholder="DEMO_KEY" autocomplete="off"></label>
     <button class="btn sm" data-test="gsa" style="margin-top:10px">Test GSA</button>
   </div>
@@ -516,7 +516,7 @@ const keyWord=q=>q.toLowerCase().split(/\s+/).filter(w=>/^[a-z]{5,}$/.test(w)&&!
 const relayBase=()=>S.set.worker.trim().replace(/\/+$/,'');
 const relayHeaders=()=>S.set.key?{'x-scan-key':S.set.key}:{};
 class HttpErr extends Error{constructor(m,s){super(m);this.status=s}}
-async function readErr(r){const j=await r.json().catch(()=>null);return(j&&(j.error?.message||j.error||j.message||(j.errors&&j.errors[0]?.message)))||('HTTP '+r.status)}
+async function readErr(r){const t=await r.text().catch(()=>'');let j=null;try{j=JSON.parse(t)}catch(e){}const m=j&&(j.error?.message||j.error||j.message||(j.errors&&j.errors[0]?.message));return(typeof m==='string'&&m)||(t&&t.length<160?t.trim():'')||('HTTP '+r.status)}
 async function viaRelay(url,src){
   if(!S.set.worker)throw new Error(SRC[src]+" won't answer this page directly. Add your relay in Settings to reach it.");
   const u=new URL(relayBase()+'/fetch');u.searchParams.set('u',url);bump('relay');
@@ -529,7 +529,7 @@ async function getJSON(url,src){
   bump(src);
   if(S.route[src]!=='relay'){
     let r;
-    try{r=await fetch(url,{headers:{Accept:src==='reverb'?'application/hal+json':'application/json'}})}
+    try{r=await fetch(url,{headers:src==='reverb'?{Accept:'application/hal+json','Accept-Version':'3.0'}:{Accept:'application/json'}})}
     catch(e){S.route[src]='relay';return viaRelay(url,src)} // blocked by the browser (CORS) or offline
     if(!r.ok)throw new HttpErr(SRC[src]+': '+await readErr(r),r.status);
     S.route[src]='direct';return r.json();
@@ -887,7 +887,7 @@ function ruler(h){
   const pos=v=>Math.min(100,Math.max(0,(v-lo)/(hi-lo)*100)).toFixed(2)+'%';
   return`<div class="ruler" aria-label="Price compared with ${ps.length} similar listings">
    <div class="rl-track"></div>${ps.map(p=>`<i class="rl-tick" style="left:${pos(p)}"></i>`).join('')}
-   <i class="rl-med" style="left:${pos(h.ask)}" data-l="typical ${money(h.ask)}"></i><i class="rl-you" style="left:${pos(h.total)}"></i>
+   <i class="rl-med" style="left:${pos(h.ask)}" data-l="median ask ${money(h.ask)}"></i><i class="rl-you" style="left:${pos(h.total)}"></i>
    <span class="rl-lab l">${money(lo)}</span><span class="rl-lab r">${money(hi)}</span></div>`;
 }
 const I={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',

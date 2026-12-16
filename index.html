@@ -638,7 +638,8 @@ function signals(it,w){
   if(it.offer)out.push(['Takes offers',it.src==='ebay'?'good':'']);
   if(it.src==='gsa'){if(it.bidders<=1)out.push([it.bidders?'1 bidder':'No bids yet','good']);if(it.ends&&it.ends-Date.now()<36e5*24&&it.ends>Date.now())out.push(['Ends in '+ago(Date.now()*2-it.ends).replace(/^/,''),'warn'])}
   if(it.src==='gsa')out.push(['Pick-up: '+(it.where||'see lot'),'']);
-  if(it.ship==null&&it.src!=='gsa')out.push(['Shipping not shown','warn']);
+  if(it.ship==null&&it.src==='reverb')out.push(['Shipping on listing page','']);
+  else if(it.ship==null&&it.src!=='gsa')out.push(['Shipping not shown','warn']);
   if(it.fbPct!=null&&+it.fbPct<97)out.push(['Seller '+(+it.fbPct).toFixed(1)+'%','warn']);
   return out;
 }

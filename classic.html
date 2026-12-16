@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4ecda">
+<link rel="icon" href="data:,">
+<title>Sleeper Hunter Classic — mislabeled treasures</title>
+<style>
+/* ================================================================
+   SLEEPER HUNTER — "auction lot tag" style
+   Card-stock tags with punched holes and string, oxblood ink, gilt
+   rules, old-style serif numerals. Every saved find is a lot tag; the
+   AI appraisal is written up like a catalog entry.
+   ================================================================ */
+:root{
+  --paper:#f4ecda;--card:#fffaf0;--ink:#2a1d15;--ink2:#6b5847;--ox:#7a1e22;--gilt:#a8843a;--rule:#d9ccb0;--green:#2f5d3a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--serif);-webkit-text-size-adjust:100%;font-variant-numeric:oldstyle-nums}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom));background-image:radial-gradient(rgba(122,30,34,.035) 1px,transparent 1px);background-size:5px 5px}
+a{color:var(--ox)}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--paper);padding:12px 16px 8px;border-bottom:1px solid var(--gilt);box-shadow:0 3px 0 -2px var(--gilt)}
+.logo{font:italic 700 25px/1 var(--serif);letter-spacing:.01em}
+.logo span{color:var(--ox);font-style:normal;font-variant:small-caps;letter-spacing:.06em}
+.tag-line{font:13px/1.3 var(--sans);color:var(--ink2);margin-top:3px}
+main{max-width:720px;margin:0 auto;padding:12px 14px}
+.view{display:none}.view.on{display:block}
+h2{font:600 13px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ox);margin:22px 0 8px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:var(--gilt)}
+h3{font:italic 700 19px/1.2 var(--serif);margin:12px 0 4px}
+p{margin:6px 0 10px}
+.small{font-size:14px}.muted{color:var(--ink2)}.sans{font-family:var(--sans)}
+.lbl{font:600 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:block}
+label.f>span{display:block;font:600 11px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:3px}
+input[type=text],input[type=number],input[type=url],input[type=password],select,textarea{width:100%;min-height:46px;border:1px solid var(--ink2);border-radius:3px;background:var(--card);padding:9px 11px;font:15px/1.3 var(--sans)}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #e8c56b;outline-offset:1px}
+.btn{min-height:46px;border:1px solid var(--ox);background:var(--ox);color:#fff8ec;padding:9px 16px;border-radius:3px;font:600 14px/1.1 var(--sans);letter-spacing:.04em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ox)}
+.btn.sm{min-height:38px;padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:40px;border:1px solid var(--ink2);border-radius:20px;background:var(--card);padding:7px 13px;font:14px/1 var(--sans);cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+/* lot tag */
+.tagc{position:relative;background:var(--card);border:1px solid var(--rule);margin:12px 0;padding:14px 14px 12px 40px;clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 calc(100% - 18px),0 18px);box-shadow:0 1px 0 var(--rule)}
+.tagc::before{content:"";position:absolute;left:12px;top:24px;width:14px;height:14px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px var(--gilt)}
+.tagc .lot{font:600 11px/1 var(--sans);letter-spacing:.14em;color:var(--gilt);text-transform:uppercase}
+.tagc .ttl{font:italic 700 19px/1.2 var(--serif);margin:3px 0 2px}
+.tagc .note{font-size:14px;color:var(--ink2)}
+.vars{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.var{border-top:1px dashed var(--rule);padding-top:8px}
+.var .q{font:600 15px/1.2 var(--sans);margin-bottom:6px}
+.var .q s{color:var(--ink2);font-weight:400;text-decoration:none;font-size:13px}
+.plinks{display:flex;flex-wrap:wrap;gap:6px}
+.pl{min-height:36px;display:inline-flex;align-items:center;padding:5px 10px;border:1px solid var(--rule);border-radius:3px;background:#fff;font:13px/1 var(--sans);color:var(--ink);text-decoration:none}
+.more summary{min-height:40px;display:flex;align-items:center;font:600 13px/1 var(--sans);color:var(--ox);cursor:pointer;border-top:1px dashed var(--rule);margin-top:8px}
+.more .vars{margin-top:0}
+.pl.sold{border-color:var(--green);color:var(--green)}
+.pl:visited{color:#8a7a6b;background:#f3eee4}
+.daily li{margin:7px 0;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.daily{padding:0;margin:8px 0}
+.daily input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--ox)}
+.daily .done a{text-decoration:line-through;color:var(--ink2)}
+.box{background:var(--card);border:1px solid var(--rule);padding:12px 14px;margin:10px 0}
+.warn{border-left:4px solid var(--ox);background:var(--card);padding:10px 12px;margin:10px 0;font:14px/1.45 var(--sans)}
+.warn.g{border-color:var(--gilt)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.thumbs div{position:relative;width:78px;height:78px;border:1px solid var(--rule);background:#fff}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:#fff;font:16px/1 var(--sans);cursor:pointer}
+.drop{display:flex;align-items:center;justify-content:center;min-height:78px;border:1.5px dashed var(--ink2);border-radius:3px;background:var(--card);cursor:pointer;font:14px/1.3 var(--sans);color:var(--ink2);text-align:center;padding:10px}
+/* catalog entry (appraisal) */
+.entry{background:var(--card);border:1px solid var(--gilt);outline:1px solid var(--gilt);outline-offset:3px;padding:16px;margin:16px 4px}
+.entry .hd{display:flex;gap:14px;align-items:center}
+.dial{width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 30px/1 var(--serif);color:var(--ox);background:conic-gradient(var(--ox) calc(var(--s)*10%),var(--rule) 0);position:relative}
+.dial::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card)}
+.dial b{position:relative}
+.dial small{position:absolute;bottom:13px;font:600 9px/1 var(--sans);letter-spacing:.1em;color:var(--ink2)}
+.verdict{display:inline-block;font:700 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border:2px solid var(--ox);color:var(--ox);transform:rotate(-2deg)}
+.verdict.pass{border-color:var(--ink2);color:var(--ink2)}
+.verdict.buy{border-color:var(--green);color:var(--green)}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);margin:12px 0}
+.vals div{padding:9px 10px}
+.vals div+div{border-left:1px solid var(--rule)}
+.vals .v{font:700 19px/1.2 var(--serif)}
+.entry ul{margin:4px 0 8px;padding-left:20px}
+.entry li{margin:3px 0;font-size:15px}
+.cand{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--rule);padding:5px 0;font-size:15px}
+.cand i{font:600 12px/1.6 var(--sans);color:var(--ink2);font-style:normal;white-space:nowrap}
+details.tell{background:var(--card);border:1px solid var(--rule);margin:8px 0;padding:0 12px}
+details.tell summary{min-height:48px;display:flex;align-items:center;font:italic 700 18px/1.2 var(--serif);cursor:pointer;list-style:none}
+details.tell summary::after{content:"+";margin-left:auto;font:400 22px/1 var(--sans);color:var(--ox)}
+details.tell[open] summary::after{content:"–"}
+details.tell ul{margin:0 0 12px;padding-left:20px}
+details.tell li{margin:5px 0;font-size:15px}
+.find{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.find img{width:64px;height:64px;object-fit:cover;border:1px solid var(--rule);flex:none;background:#fff}
+.status{font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink2);padding:3px 6px;border-radius:2px}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--gilt);background:var(--card);text-align:center}
+.tot div{padding:9px 4px}.tot div+div{border-left:1px solid var(--rule)}
+.tot .v{font:700 18px/1.2 var(--serif)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;min-height:60px;border:0;background:transparent;color:#cbb9a3;font:600 11.5px/1.1 var(--sans);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+nav.tabs button.on{color:#fff;box-shadow:inset 0 3px 0 var(--gilt)}
+nav.tabs .i{display:block;font:19px/1 var(--serif);margin-bottom:4px}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--paper);overflow:auto}
+.sheet .bar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--gilt);display:flex;gap:8px;align-items:center;padding:8px 12px;z-index:2}
+.sheet .inner{max-width:720px;margin:0 auto;padding:10px 14px 100px}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid var(--ox);border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;font:14px/1.3 var(--sans);z-index:60;max-width:90vw;border-radius:3px}
+#boxed{background:var(--ox);color:#fff;padding:10px 14px;font:14px/1.4 var(--sans)}
+#boxed a{color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<div id="boxed" hidden>Links and the AI appraiser may not work in this preview. Open the hosted copy: <a href="https://7itb7.github.io/sleeperhunter/" target="_blank" rel="noopener">7itb7.github.io/sleeperhunter</a></div>
+<header class="top">
+  <div class="logo">Sleeper <span>Hunter</span></div>
+  <div class="tag-line">Treasures listed by people who don't know what they have · <a href="./">Back to the new Sleeper Hunter</a></div>
+</header>
+
+<main>
+<!-- ================= HUNT ================= -->
+<section class="view on" id="v-hunt">
+  <div class="warn g">Most sellers who misspell a maker get fewer bidders. These searches look for those listings, plus vague "estate find" listings. <b>Bid only what you'd be fine losing if it turns out ordinary.</b></div>
+
+  <h2>Today's ten</h2>
+  <p class="small muted sans" id="dailyNote"></p>
+  <ul class="daily" id="daily"></ul>
+  <button class="btn ghost sm" id="reroll">New ten</button>
+
+  <h2>Hunt by category</h2>
+  <div class="chips" id="catChips"></div>
+  <h2>Where to look</h2>
+  <div class="chips" id="platChips"></div>
+  <div id="makers"></div>
+</section>
+
+<!-- ================= APPRAISE ================= -->
+<section class="view" id="v-appraise">
+  <h2>The listing</h2>
+  <p class="small muted sans">Screenshot the listing photos (and any close-ups of marks or signatures), add them here, and paste what the seller wrote.</p>
+  <label class="drop" id="dropZone"><input type="file" id="pics" accept="image/*" multiple hidden>Tap to add up to 5 photos</label>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="f"><span>Listing title</span><input type="text" id="aTitle" placeholder="e.g. Old glass vase signed Stueben estate find"></label>
+  <div class="grid2" style="margin-top:10px">
+    <label class="f"><span>Price or current bid $</span><input type="number" id="aPrice" min="0" step="1" inputmode="decimal"></label>
+    <label class="f"><span>Where</span><select id="aWhere"><option>eBay</option><option>ShopGoodwill</option><option>HiBid</option><option>LiveAuctioneers</option><option>Facebook Marketplace</option><option>Estate sale</option><option>Yard sale / thrift</option><option>Other</option></select></label>
+  </div>
+  <label class="f" style="margin-top:10px"><span>Seller's description</span><textarea id="aDesc" placeholder="Paste it here, including size and condition"></textarea></label>
+  <label class="f" style="margin-top:10px"><span>Link (optional)</span><input type="url" id="aUrl" placeholder="https://"></label>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" id="aGo" style="flex:1">Appraise with AI</button>
+    <button class="btn ghost" id="aCopy">Copy prompt for the Claude app</button>
+  </div>
+  <p class="small muted sans" style="margin-top:6px">No API key? Tap "Copy prompt", open the Claude app, paste it and attach the same photos.</p>
+  <div id="aOut"></div>
+
+  <h2>AI settings</h2>
+  <div class="box sans small">
+    <label class="f"><span>Anthropic API key</span><input type="password" id="key" placeholder="sk-ant-…" autocomplete="off"></label>
+    <label class="f" style="margin-top:8px"><span>Model</span><select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (cheaper)</option><option value="claude-opus-5-5">Claude Opus 5.5 (sharper eye)</option></select></label>
+    <p class="muted" style="margin:8px 0 0">The key is stored only in this browser and is sent only to Anthropic. Each appraisal costs a few cents on Sonnet, more on Opus.</p>
+  </div>
+</section>
+
+<!-- ================= TELLS ================= -->
+<section class="view" id="v-tells">
+  <div class="warn">Fakers copy exactly the names people search for: Tiffany, Rolex, Remington bronzes, Chinese reign marks, "signed" Picasso and Dalí prints. A signature proves nothing by itself. Quality, construction and age clues matter more.</div>
+  <h2>Field guide</h2>
+  <div id="tellList"></div>
+  <h2>Before you sell high</h2>
+  <p>If something looks like a real sleeper, get it confirmed before you list it. Big auction houses review photos for free: Bonhams Skinner (Massachusetts), Heritage, Christie's, Sotheby's and Doyle all take online estimate requests. Their consignment fee usually beats selling a misidentified piece cheap.</p>
+  <h2>Don't touch</h2>
+  <ul>
+    <li>Ivory. Federal and many state laws restrict selling it.</li>
+    <li>Migratory bird feathers, eagle parts, and possible Native American grave or ceremonial objects.</li>
+    <li>Anything that looks stolen: museum numbers, cut-out labels, or a seller who won't say where it came from.</li>
+  </ul>
+</section>
+
+<!-- ================= FINDS ================= -->
+<section class="view" id="v-finds">
+  <div class="tot" id="totals"></div>
+  <div class="row" style="margin:12px 0"><button class="btn" id="fNew" style="flex:1">+ Add a find</button></div>
+  <div id="findList"></div>
+  <h2>Backup</h2>
+  <p class="small muted sans">Finds live only in this browser. Download a backup now and then.</p>
+  <div class="row"><button class="btn ghost sm" id="bkOut">Download backup</button><label class="btn ghost sm">Restore<input type="file" id="bkIn" accept=".json" hidden></label></div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-go="hunt" class="on"><span class="i">⌕</span>Hunt</button>
+  <button data-go="appraise"><span class="i">◎</span>Appraise</button>
+  <button data-go="tells"><span class="i">❦</span>Tells</button>
+  <button data-go="finds"><span class="i" id="findCount">0</span>Finds</button>
+</nav>
+
+<div class="sheet" id="fSheet" hidden>
+  <div class="bar"><button class="btn ghost sm" id="fClose">← Back</button><div style="flex:1"></div><button class="btn sm" id="fSave">Save</button></div>
+  <div class="inner" id="fBody"></div>
+</div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null||n===''||!isFinite(n)?'—':'$'+Math.round(+n).toLocaleString('en-US');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const setHash=h=>{try{history.replaceState(null,'','#'+h)}catch(e){}};
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+if(window.origin==='null'||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname))$('#boxed').hidden=false;
+
+/* ---------------- data ---------------- */
+// [display name, word to misspell, search hint, note, known misspellings]
+const CATS={
+ glass:['Art glass',[
+  ['Tiffany Studios / L.C. Tiffany','tiffany','favrile','Favrile glass and lamps. Signatures are faked constantly; quality and iridescence tell more.',['tiffiny','tifany','tiffeny','tiffanny']],
+  ['Steuben','steuben','glass','Aurene, Verre de Soie, crystal. Acid-stamped fleur-de-lis on older pieces.',['stueben','stuben','stuebon']],
+  ['Lalique','lalique','glass','"R. Lalique" (before 1945) is worth far more than "Lalique France".',['lalique','lalic','lalique','lallique']],
+  ['Daum Nancy','daum','nancy','French cameo and pâte-de-verre.',['dahm','daume']],
+  ['Gallé','galle','cameo','French cameo glass. Many "Galle" pieces are modern Romanian copies.',['gale','gallie']],
+  ['Loetz','loetz','glass','Austrian iridescent glass, often unsigned and sold cheap as "carnival".',['lotz','loets','loez']],
+  ['Quezal','quezal','shade','American iridescent shades and vases.',['quezel','quesal','quetzal']],
+  ['Venini / Murano','venini','murano','Signed Venini acid stamp is the prize among Murano.',['venni','vinini']]]],
+ pottery:['Art pottery',[
+  ['Rookwood','rookwood','pottery','Flame mark with a Roman numeral year. Artist-signed vellum pieces bring the most.',['rookwod','rockwood','rookewood']],
+  ['Grueby','grueby','pottery','Matte green Arts & Crafts. Often unmarked or faint mark.',['gruby','gruebe','greuby']],
+  ['George Ohr','ohr','biloxi','"Mad Potter of Biloxi". Twisted, crumpled forms.',['ohr pottery','g e ohr']],
+  ['Van Briggle','briggle','pottery','Early (pre-1920) pieces with dates are the valuable ones.',['brigle','van brigel','vanbriggle']],
+  ['Newcomb College','newcomb','pottery','Carved bayou scenes, NC monogram.',['newcomb','newcom','newcombe']],
+  ['Teco','teco','pottery','Architectural forms, matte green.',['teko']],
+  ['Marblehead','marblehead','pottery','Massachusetts Arts & Crafts, ship mark.',['marble head','marbelhead']],
+  ['Martin Brothers','martin brothers','bird','Grotesque "wally birds". Huge money, many fakes.',['martin bros','martinware']]]],
+ silver:['Silver',[
+  ['Georg Jensen','jensen','sterling','Danish silver and jewelry, often mislisted as "Danish 925".',['jenson','jenssen','georg jenson']],
+  ['Tiffany & Co. sterling','tiffany','sterling','Pattern and date marks matter.',['tiffiny sterling','tifany sterling']],
+  ['Gorham','gorham','sterling','Martelé hand-hammered line is the big one.',['gorhum','gorhan','gorman sterling']],
+  ['Kalo Shop','kalo','sterling','Chicago Arts & Crafts hand-wrought silver.',['kalo shop','calo']],
+  ['Unger Brothers','unger','sterling','Art Nouveau pieces.',['ungar','unger bros']],
+  ['Unmarked heavy silver','sterling','lot','Check for "925", "STERLING", lion marks. Weigh it — scrap value is the floor.',['unmarked silver','tested silver','silver lot']]]],
+ jewelry:['Jewelry',[
+  ['Cartier','cartier','vintage','Look for serial numbers and French eagle-head marks.',['cartiere','carter','cartie']],
+  ['Van Cleef & Arpels','van cleef','vintage','Alhambra, serial numbers.',['van cleaf','vancleef','van clef']],
+  ['David Webb','webb','enamel','Bold 18k enamel animals.',['david web']],
+  ['William Spratling / Taxco','spratling','taxco','Mexican silver; early marks bring the most.',['spratlin','spratting','taxco silver']],
+  ['Old pawn Navajo / Zuni','navajo','old pawn','Ingot silver, natural turquoise, early hallmarks.',['navaho','navjo','zuni old']],
+  ['Junk jewelry lots','jewelry lot','estate','Sellers dump gold and silver into costume lots. Look for 14K/18K/585/750 stamps in photos.',['grandmas jewelry','junk drawer jewelry','costume jewelry lot']]]],
+ watches:['Watches',[
+  ['Rolex','rolex','vintage','Fakes everywhere. Real value is in originality and papers.',['rollex','rolax','rolx']],
+  ['Patek Philippe','patek','watch','Rarely mislisted, but it happens in estate lots.',['patek phillipe','patek philipe','patek philip']],
+  ['Heuer','heuer','chronograph','Pre-TAG vintage chronographs.',['hueur','heur','huer']],
+  ['Omega','omega','vintage','Speedmaster, Constellation, Seamaster.',['omgea','omega seamastr','omega constelation']],
+  ['Universal Genève','universal geneve','watch','Polerouter, Compax.',['universal geneva','universal genève']],
+  ['Broken watch lots','watch lot','not working','"Not working" and "parts" lots hide gold cases and good movements.',['watch parts lot','pocket watch lot','untested watches']]]],
+ art:['Paintings & prints',[
+  ['Old Lyme art colony (CT)','lyme','painting','Connecticut impressionists turn up in local estates: Hassam, Metcalf, Wiggins, Chadwick, Ranger.',['old lyme painting','guy wiggins','willard metcalf']],
+  ['Hudson River School','hudson river','oil','19th-century landscapes, often "unsigned".',['hudson river school','hudson valley painting']],
+  ['WPA era','wpa','painting','1930s American scene and prints.',['wpa painting','1930s american painting']],
+  ['Vague "old painting" listings','oil painting','signed','"Signed illegibly" listings are the classic sleeper source.',['signed illegible painting','unsigned oil painting','old oil painting estate']],
+  ['Japanese woodblocks','woodblock','japanese','Hiroshige, Hokusai, Hasui. Many reprints; originals have specific seals.',['hiroshigi','hokusi','japanese wood block print']]]],
+ design:['Design & furniture',[
+  ['Gustav Stickley','stickley','mission','Red decal or branded mark. L. & J.G. Stickley is good too.',['stickly','stickely','stickey']],
+  ['George Nakashima','nakashima','table','Free-edge walnut. Huge money; check for a client name under the top.',['nakashma','nakashimo','nakasima']],
+  ['Paul Evans','paul evans','brutalist','Sculpted metal furniture.',['paul evens']],
+  ['Eames / Herman Miller','eames','chair','Early fiberglass shells and rosewood lounge chairs.',['eams','eames chair','herman miler']],
+  ['Hans Wegner','wegner','chair','Danish chairs, often listed as "Danish modern".',['wagner chair','wenger chair','danish teak chair']]]],
+ tools:['Tools & metrology',[
+  ['Stanley planes','stanley','plane','#1, #2 and Bed Rock planes sell for hundreds to thousands.',['stanly plane','stanely','bedrock plane']],
+  ['Starrett','starrett','machinist','Early tools and full sets.',['starret','starett','starrette']],
+  ['Brown & Sharpe','brown sharpe','machinist','Indicators, mics, height gages.',['brown and sharp','brown & sharp']],
+  ['Gerstner chests','gerstner','chest','Oak machinist chests.',['gerstener','gersner','gerstner chest']],
+  ['Jo blocks / gage blocks','gage block','set','Johansson and Pratt & Whitney sets.',['jo blocks','gauge block set','johansson blocks']],
+  ['Machinist estate lots','machinist','tool lot','Box lots from retired machinists.',['machinist tool lot','toolbox lot','tool chest lot']]]],
+ asian:['Asian art',[
+  ['Chinese porcelain','chinese vase','marked','Most reign marks are later copies, but the rare real one is worth a fortune.',['chineese vase','chinese porcelin','qianlong']],
+  ['Jade carvings','jade','carving','Real nephrite/jadeite vs. glass and soapstone.',['jade carving','jadite']],
+  ['Japanese bronze','japanese bronze','meiji','Meiji-era bronzes and mixed-metal work.',['meji bronze','japanese brass vase']],
+  ['Cloisonné','cloisonne','vase','Chinese and Japanese enamel.',['cloisonee','closonne','cloisone']]]],
+ bronze:['Bronzes',[
+  ['Vienna bronzes','vienna bronze','cold painted','Small cold-painted animals. Bergman foundry marks.',['bergman bronze','cold painted bronze']],
+  ['Barye / Mêne','barye','bronze','French animalier bronzes. Many later casts.',['bayre','barye bronze','mene bronze']],
+  ['Art Deco figures','chiparus','bronze','Chiparus and Preiss. Spelter copies are lighter and grey under the finish.',['chipparus','preiss bronze']]]]
+};
+const PLATS={
+ ebayNew:['eBay new',q=>'https://www.ebay.com/sch/i.html?_nkw='+q+'&_sop=10'],
+ ebayEnd:['eBay ending',q=>'https://www.ebay.com/sch/i.html?_nkw='+q+'&_sop=1&LH_Auction=1'],
+ ebaySold:['eBay sold',q=>'https://www.ebay.com/sch/i.html?_nkw='+q+'&LH_Sold=1&LH_Complete=1',1],
+ goodwill:['ShopGoodwill',q=>'https://shopgoodwill.com/categories/listing?st='+q],
+ hibid:['HiBid',q=>'https://hibid.com/lots?q='+q],
+ la:['LiveAuctioneers',q=>'https://www.liveauctioneers.com/search/?keyword='+q],
+ fb:['Marketplace',q=>'https://www.facebook.com/marketplace/search/?query='+q],
+ mercari:['Mercari',q=>'https://www.mercari.com/search/?keyword='+q],
+ etsy:['Etsy',q=>'https://www.etsy.com/search?q='+q]
+};
+const TELLS=[
+ ['Paintings vs. prints',['Use a loupe: a regular dot or rosette pattern means it\'s a printed reproduction.','Tilt it under a lamp: real brushwork catches the light unevenly. Some modern prints fake texture, so check the edges too.','Flip it: old canvas, hand-cut tacks, wooden stretcher keys, gallery or exhibition labels and old auction stickers are good signs.','Watch for new canvas in an old frame, and an old frame around a print.']],
+ ['Silver',['"Sterling", "925", a lion (British) or "800/835" (European) mean solid silver. "EP", "EPNS", "Silverplate" and "Quadruple plate" mean plated.','Silver isn\'t magnetic. A magnet sticking means steel under plate.','Weigh solid silver: scrap value is your floor, so a heavy unmarked piece at a low price is low risk.']],
+ ['Gold jewelry',['Stamps: 10K/14K/18K or 417/585/750. "GF", "GP", "HGE", "RGP" mean filled or plated.','Gold isn\'t magnetic. Clasps and springs may be steel, so test the body.','Maker marks (Tiffany & Co., Cartier, Georg Jensen) multiply value. Ask the seller for a clear clasp photo.']],
+ ['Art glass',['Look at the bottom: a ground or polished pontil mark suggests hand-blown work.','Engraved or acid-etched signatures: Tiffany "L.C.T." with a number; Steuben fleur-de-lis acid stamp; "R. Lalique" before 1945.','A UV flashlight makes uranium glass glow green and shows repairs as dull patches.','Fake Tiffany signatures are common. Quality and iridescence matter more than the name.']],
+ ['Pottery',['Rookwood flame marks carry a Roman numeral year below. Artist initials add value.','Hand-thrown pieces show throwing rings inside. Molded copies have seams.','Check rims and handles under UV: restorations glow differently from the original glaze.']],
+ ['Chinese porcelain',['Six-character reign marks are usually later copies, sometimes centuries later.','Judge the foot rim, the clay, the wear and the painting quality, not the mark.','This category holds both the biggest sleepers and the most fakes. Always get an expert opinion before you sell.']],
+ ['Watches',['The movement matters more than the dial. Ask for a photo of the inside of the caseback.','Serial and reference numbers between the lugs (Rolex) or inside the back date the watch.','Gold cases are stamped 14K/18K/0.585/0.750. "Gold filled" or "10K GF" is plated.','"Not running" lots are often worth it for gold cases alone.']],
+ ['Bronzes',['Real bronze is heavy and warm brown or gold where worn. Spelter (zinc) is lighter and shows grey.','Foundry marks and cast-in signatures beat engraved ones.','Remington bronzes are almost always later casts or fakes.']],
+ ['Furniture',['Hand-cut dovetails (uneven, few and wide) suggest before about 1860. Machine dovetails are uniform.','Circular saw marks on hidden boards mean after about 1830. Straight marks may be earlier.','Look for labels, decals and branded marks inside drawers and under tops (Stickley, Herman Miller, Knoll).']],
+ ['Tools & metrology',['Your home turf: originality, boxes and complete sets drive price.','Stanley planes: type features (frog design, patent dates, logo) date them. Bed Rock and the smallest sizes bring the most.','Check for rust pitting on reference surfaces. A pitted surface plate or gage block set loses most of its value.']]
+];
+
+/* ---------------- typo generator ---------------- */
+function variants(word,known){
+  const w=word.toLowerCase();const out=new Set((known||[]).map(x=>x.toLowerCase()));
+  if(w.includes(' ')){out.delete(w);return [...out]}
+  const add=v=>{if(v&&v!==w&&v.length>=3)out.add(v)};
+  // drop a doubled letter, double a single consonant
+  for(let i=1;i<w.length;i++){if(w[i]===w[i-1])add(w.slice(0,i)+w.slice(i+1))}
+  // phonetic swaps
+  [['ph','f'],['f','ph'],['ck','k'],[/c(?!h)/,'k'],['k','c'],['y','i'],['i','y'],['ie','ei'],['ei','ie'],['ou','o'],['ee','ea'],['ey','y'],['s','z'],['qu','q'],['ue','eu'],['eu','ue'],['er','or'],['an','en'],['é','e'],['è','e']].forEach(([a,b])=>{if(a instanceof RegExp){const m=a.exec(w.slice(1));if(m)add(w[0]+w.slice(1).replace(a,b));return}const i=w.indexOf(a,1);if(i>0)add(w.slice(0,i)+b+w.slice(i+a.length))});
+  // drop an interior vowel
+  if(w.length>5)for(let i=2;i<w.length-1;i++)if('aeiou'.includes(w[i]))add(w.slice(0,i)+w.slice(i+1));
+  // swap adjacent letters in the back half (typos rarely hit the first letters)
+  for(let i=Math.max(2,Math.floor(w.length/2)-1);i<w.length-1;i++)add(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2));
+  out.delete(w);return [...out].slice(0,9);
+}
+
+/* ---------------- state ---------------- */
+let prefs=store.get('sh.prefs',{cats:['glass','pottery','silver','tools'],plats:['ebayNew','ebaySold','goodwill','hibid']});
+let finds=store.get('sh.finds',[]);
+const saveFinds=()=>{if(!store.set('sh.finds',finds))toast('Storage is full — remove photos or old finds');$('#findCount').textContent=finds.length};
+const qv=s=>encodeURIComponent(s);
+
+/* ---------------- tabs ---------------- */
+function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='finds')drawFinds();window.scrollTo(0,0);setHash(v)}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
+
+/* ---------------- hunt ---------------- */
+function drawChips(){
+  $('#catChips').innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="chip${prefs.cats.includes(k)?' on':''}" data-cat="${k}">${esc(c[0])}</button>`).join('');
+  $('#platChips').innerHTML=Object.entries(PLATS).map(([k,p])=>`<button class="chip${prefs.plats.includes(k)?' on':''}" data-plat="${k}">${esc(p[0])}</button>`).join('');
+}
+function toggle(arr,v){return arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]}
+$('#catChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;prefs.cats=toggle(prefs.cats,b.dataset.cat);store.set('sh.prefs',prefs);drawChips();drawMakers();drawDaily(true)};
+$('#platChips').onclick=e=>{const b=e.target.closest('[data-plat]');if(!b)return;prefs.plats=toggle(prefs.plats,b.dataset.plat);if(!prefs.plats.length)prefs.plats=['ebayNew'];store.set('sh.prefs',prefs);drawChips();drawMakers();drawDaily(true)};
+function links(q,only){const ks=only||prefs.plats;return ks.map(k=>{const p=PLATS[k];return `<a class="pl${p[2]?' sold':''}" href="${esc(p[1](qv(q)))}" target="_blank" rel="noopener">${esc(p[0])}</a>`}).join('')}
+function queriesFor(m){ // m: [name, word, hint, note, known]
+  const vs=variants(m[1],m[4]);
+  return vs.map(v=>v.includes(' ')?v:(m[2]&&!m[2].includes(v)?v+' '+m[2]:v));
+}
+const vrow=q=>`<div class="var"><div class="q">${esc(q)}</div><div class="plinks">${links(q)}</div></div>`;
+function drawMakers(){
+  const html=prefs.cats.filter(k=>CATS[k]).map(k=>{const c=CATS[k];return `<h2>${esc(c[0])}</h2>`+c[1].map((m,i)=>{
+    const qs=queriesFor(m);return `<div class="tagc"><div class="lot">Lot ${k.slice(0,2).toUpperCase()}-${String(i+1).padStart(2,'0')}</div><div class="ttl">${esc(m[0])}</div><div class="note">${esc(m[3])}</div>
+    <div class="vars">${qs.slice(0,3).map(vrow).join('')}</div>${qs.length>3?`<details class="more"><summary>${qs.length-3} more spellings</summary><div class="vars">${qs.slice(3).map(vrow).join('')}</div></details>`:''}
+    <div class="vars"><div class="var"><div class="q">Correct spelling <s>— for sold prices</s></div><div class="plinks">${links(m[1]+(m[2]&&!m[1].includes(' ')?' '+m[2]:''),['ebaySold','la'])}</div></div></div></div>`}).join('')}).join('');
+  $('#makers').innerHTML=html||'<div class="box small sans">Pick a category above.</div>';
+}
+
+/* daily ten: seeded by date so it stays put all day */
+function seeded(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+function drawDaily(force){
+  const today=new Date().toISOString().slice(0,10);let d=store.get('sh.daily',null);
+  if(force||!d||d.date!==today||d.sig!==prefs.cats.join()+'|'+prefs.plats.join()){
+    const rnd=seeded(Date.now()%100000+today.split('-').join('')*1%997);const pool=[];
+    prefs.cats.forEach(k=>CATS[k]&&CATS[k][1].forEach(m=>queriesFor(m).slice(0,4).forEach(q=>pool.push([q,m[0]]))));
+    const picks=[];while(pool.length&&picks.length<10){const i=Math.floor(rnd()*pool.length);const [q,n]=pool.splice(i,1)[0];picks.push({q,n,p:prefs.plats[Math.floor(rnd()*prefs.plats.length)],done:false})}
+    d={date:today,sig:prefs.cats.join()+'|'+prefs.plats.join(),items:picks};store.set('sh.daily',d);
+  }
+  const done=d.items.filter(x=>x.done).length;
+  $('#dailyNote').textContent=d.items.length?`${done} of ${d.items.length} checked today. Takes about ten minutes.`:'Pick a category below.';
+  $('#daily').innerHTML=d.items.map((x,i)=>`<li class="${x.done?'done':''}"><input type="checkbox" data-d="${i}"${x.done?' checked':''} aria-label="Done"><div><a href="${esc(PLATS[x.p][1](qv(x.q)))}" target="_blank" rel="noopener" data-dl="${i}">${esc(x.q)}</a> <span class="small muted sans">on ${esc(PLATS[x.p][0])} · ${esc(x.n)}</span></div></li>`).join('');
+}
+$('#daily').addEventListener('click',e=>{const t=e.target;const i=t.dataset.d??t.dataset.dl;if(i==null)return;const d=store.get('sh.daily',null);if(!d)return;
+  d.items[+i].done=t.dataset.d!=null?t.checked:true;store.set('sh.daily',d);setTimeout(()=>drawDaily(false),t.dataset.dl!=null?300:0)});
+$('#reroll').onclick=()=>drawDaily(true);
+
+/* ---------------- appraise ---------------- */
+let pics=[];
+$('#pics').onchange=async e=>{const fs=[...e.target.files].slice(0,5-pics.length);for(const f of fs){try{pics.push(await shrink(f,1280,0.85))}catch(_){toast('Could not read one photo')}}e.target.value='';drawThumbs()};
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+function drawThumbs(){$('#thumbs').innerHTML=pics.map((p,i)=>`<div><img src="${p}" alt="Photo ${i+1}"><button data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('');$('#dropZone').hidden=pics.length>=5}
+$('#thumbs').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){pics.splice(+b.dataset.rm,1);drawThumbs()}};
+$('#key').value=store.get('sh.key','');$('#model').value=store.get('sh.model','claude-sonnet-5-5');
+$('#key').onchange=e=>store.set('sh.key',e.target.value.trim());$('#model').onchange=e=>store.set('sh.model',e.target.value);
+
+const SYS=`You are a veteran antiques and fine-art appraiser who hunts "sleepers": items listed for far less than they're worth because the seller misidentified them. You are skeptical — most hopeful finds are ordinary, and fakes target famous names. Judge from construction, materials, wear and quality, not just signatures. Be specific about what you see in the photos.`;
+function userPrompt(){
+  return `Assess this listing as a possible sleeper.
+Title: ${$('#aTitle').value||'(none)'}
+Asking price / current bid: ${$('#aPrice').value?'$'+$('#aPrice').value:'(unknown)'}
+Venue: ${$('#aWhere').value}
+Seller's description: ${$('#aDesc').value||'(none)'}
+
+Reply with ONLY a JSON object, no other text:
+{"identity":"what it most likely is, one sentence",
+ "candidates":[{"name":"maker/artist/type it could be","confidence":"low|medium|high","why":"visible evidence"}],
+ "period":"likely date range","materials":"what it's made of",
+ "sleeper_score":0-10 (10 = very likely worth many times the price),
+ "value_if_right":{"low":number,"high":number}, "value_if_ordinary":{"low":number,"high":number},
+ "red_flags":["signs it's a fake, reproduction, damaged or ordinary"],
+ "check_next":["specific photos to request or tests to do before buying"],
+ "comp_searches":["2-4 short search phrases for finding sold comparables"],
+ "verdict":"Pass|Ask seller|Watch|Buy",
+ "max_price":number (most you'd pay given the risk),
+ "summary":"two plain sentences for a reseller"}`;
+}
+$('#aCopy').onclick=async()=>{const t=SYS+'\n\n'+userPrompt().replace('Reply with ONLY a JSON object, no other text:','Answer in plain language, covering:').replace(/\{"identity"[\s\S]*$/,'what it most likely is; makers it could be and the evidence; period and materials; a 0–10 sleeper score; value if it is what I hope vs. if it is ordinary; red flags; what to check or ask the seller next; search phrases for sold comparables; a verdict (Pass / Ask seller / Watch / Buy) and the most you would pay.')+(pics.length?'\n\nI\'m attaching '+pics.length+' photo(s) of the listing.':'');
+  try{await navigator.clipboard.writeText(t);toast('Prompt copied — paste it in the Claude app with the photos')}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('Prompt copied')}};
+
+let lastApp=null;
+$('#aGo').onclick=async()=>{
+  const key=($('#key').value||'').trim();
+  if(!key){toast('Add your API key under AI settings, or use Copy prompt');$('#key').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!pics.length&&!$('#aTitle').value&&!$('#aDesc').value){toast('Add photos or listing text first');return}
+  store.set('sh.key',key);
+  $('#aGo').disabled=true;$('#aOut').innerHTML='<div class="box sans small"><span class="spin"></span> Examining the photos…</div>';
+  const content=pics.map(p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p.split(',')[1]}}));content.push({type:'text',text:userPrompt()});
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:$('#model').value,max_tokens:1800,system:SYS,messages:[{role:'user',content}]})});
+    const j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+    const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+    const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('The AI didn\'t return a readable appraisal. Try again.');
+    lastApp=JSON.parse(m[0]);drawApp(lastApp);
+  }catch(e){$('#aOut').innerHTML=`<div class="warn">Appraisal failed: ${esc(e.message)}${/401|invalid x-api-key|authentication/i.test(e.message)?' — check the API key.':''}</div>`}
+  $('#aGo').disabled=false;
+};
+function drawApp(a){
+  const s=Math.max(0,Math.min(10,+a.sleeper_score||0));const v=String(a.verdict||'').toLowerCase();
+  const price=+$('#aPrice').value||0;const ord=a.value_if_ordinary||{},rt=a.value_if_right||{};
+  const safe=Math.min(+ord.high||0,+a.max_price||Infinity);
+  const L=x=>(Array.isArray(x)?x:[]).map(i=>`<li>${esc(i)}</li>`).join('');
+  $('#aOut').innerHTML=`<div class="entry">
+   <div class="hd"><div class="dial" style="--s:${s}"><b>${s}</b><small>OF 10</small></div>
+    <div><div class="lbl">Catalog entry</div><h3 style="margin:2px 0 6px">${esc(a.identity||'Unidentified')}</h3><span class="verdict ${v==='pass'?'pass':v==='buy'?'buy':''}">${esc(a.verdict||'—')}</span></div></div>
+   <p class="small" style="margin-top:12px">${esc(a.summary||'')}</p>
+   <div class="vals"><div><div class="lbl">If it's what you hope</div><div class="v">${money(rt.low)}–${money(rt.high)}</div></div><div><div class="lbl">If it's ordinary</div><div class="v">${money(ord.low)}–${money(ord.high)}</div></div></div>
+   <div class="box sans small" style="margin:0 0 10px">${price?`Asking <b>${money(price)}</b>. `:''}Safe bid: up to <b>${money(safe)}</b>, what it's worth if it's ordinary. AI's max: ${money(a.max_price)}.${price&&safe&&price<=safe?' <b style="color:var(--green)">The price is covered even if it\'s ordinary.</b>':''}</div>
+   ${(a.candidates||[]).length?`<div class="lbl">Could be</div>${a.candidates.map(c=>`<div class="cand"><span><b>${esc(c.name)}</b> — ${esc(c.why)}</span><i>${esc(c.confidence)}</i></div>`).join('')}`:''}
+   <p class="small muted" style="margin-top:8px">${esc(a.period||'')}${a.materials?' · '+esc(a.materials):''}</p>
+   ${(a.red_flags||[]).length?`<div class="lbl">Red flags</div><ul>${L(a.red_flags)}</ul>`:''}
+   ${(a.check_next||[]).length?`<div class="lbl">Check next</div><ul>${L(a.check_next)}</ul>`:''}
+   ${(a.comp_searches||[]).length?`<div class="lbl">Sold comparables</div>${a.comp_searches.map(q=>`<div class="var"><div class="q">${esc(q)}</div><div class="plinks">${links(q,['ebaySold','la'])}</div></div>`).join('')}`:''}
+   <p class="small muted sans" style="margin-top:10px">AI appraisals miss things and can be confidently wrong. Treat this as a second opinion.</p>
+   <div class="row"><button class="btn" id="aSave" style="flex:1">Save to Finds</button></div></div>`;
+  $('#aOut').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#aOut').addEventListener('click',async e=>{if(e.target.id!=='aSave'||!lastApp)return;
+  let thumb='';if(pics[0]){try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=pics[0]});const s=160/Math.max(img.width,img.height);const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);thumb=c.toDataURL('image/jpeg',.7)}catch(_){}}
+  finds.unshift({id:Date.now().toString(36),title:$('#aTitle').value||lastApp.identity||'Find',where:$('#aWhere').value,url:$('#aUrl').value,ask:$('#aPrice').value,paid:'',est:lastApp.value_if_right&&lastApp.value_if_right.low||'',sold:'',status:'Watching',notes:(lastApp.summary||'')+(lastApp.check_next&&lastApp.check_next.length?'\nCheck: '+lastApp.check_next.join('; '):''),thumb,score:lastApp.sleeper_score,date:new Date().toISOString().slice(0,10)});
+  saveFinds();toast('Saved to Finds')});
+
+/* ---------------- tells ---------------- */
+$('#tellList').innerHTML=TELLS.map(([t,l])=>`<details class="tell"><summary>${esc(t)}</summary><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
+
+/* ---------------- finds ---------------- */
+const STAT=['Watching','Bought','Listed','Sold','Passed'];
+function drawFinds(){
+  const bought=finds.filter(f=>['Bought','Listed','Sold'].includes(f.status));
+  const spent=bought.reduce((s,f)=>s+(+f.paid||0),0),sold=finds.filter(f=>f.status==='Sold');
+  const profit=sold.reduce((s,f)=>s+(+f.sold||0)-(+f.paid||0),0);
+  $('#totals').innerHTML=`<div><div class="lbl">Spent</div><div class="v">${money(spent)}</div></div><div><div class="lbl">Sold</div><div class="v">${sold.length}</div></div><div><div class="lbl">Profit</div><div class="v" style="color:${profit>=0?'var(--green)':'var(--ox)'}">${money(profit)}</div></div>`;
+  $('#findList').innerHTML=finds.length?finds.map(f=>`<div class="tagc find" data-id="${esc(f.id)}" role="button" tabindex="0">${f.thumb?`<img src="${f.thumb}" alt="">`:''}<div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="lot">${esc(f.date)} · ${esc(f.where||'')}</span><span class="status">${esc(f.status)}</span></div>
+   <div class="ttl" style="font-size:17px">${esc(f.title)}</div><div class="small muted sans">${f.paid?'Paid '+money(f.paid):f.ask?'Asking '+money(f.ask):''}${f.est?' · est. '+money(f.est):''}${f.status==='Sold'&&f.sold?' · sold '+money(f.sold):''}${f.score!=null&&f.score!==''?' · score '+esc(f.score)+'/10':''}</div></div></div>`).join(''):'<div class="box small sans">Nothing yet. Save an appraisal, or add a find by hand.</div>';
+}
+let editing=null;
+function openFind(f){editing=JSON.parse(JSON.stringify(f));$('#fSheet').hidden=false;document.body.style.overflow='hidden';
+  const fld=(k,l,t,ex)=>`<label class="f" style="margin-top:10px"><span>${l}</span><input type="${t}" data-f="${k}" value="${esc(editing[k])}" ${ex||''}></label>`;
+  $('#fBody').innerHTML=`${editing.thumb?`<img src="${editing.thumb}" alt="" style="width:120px;border:1px solid var(--rule)">`:''}
+   ${fld('title','What it is','text')}
+   <div class="grid2">${fld('ask','Asking $','number','inputmode="decimal"')}${fld('paid','Paid $','number','inputmode="decimal"')}</div>
+   <div class="grid2">${fld('est','Estimated value $','number','inputmode="decimal"')}${fld('sold','Sold for $','number','inputmode="decimal"')}</div>
+   <label class="f" style="margin-top:10px"><span>Status</span><select data-f="status">${STAT.map(s=>`<option${editing.status===s?' selected':''}>${s}</option>`).join('')}</select></label>
+   ${fld('where','Where','text')}${fld('url','Link','url')}
+   <label class="f" style="margin-top:10px"><span>Notes</span><textarea data-f="notes">${esc(editing.notes)}</textarea></label>
+   ${editing.url?`<p><a href="${esc(editing.url)}" target="_blank" rel="noopener">Open listing ↗</a></p>`:''}
+   <div class="row" style="margin-top:14px">${links(editing.title||'',['ebaySold','la'])}</div>
+   ${finds.some(x=>x.id===editing.id)?'<div class="row" style="margin-top:18px"><button class="btn ghost" id="fDel">Delete</button></div>':''}`}
+$('#fBody').addEventListener('input',e=>{const k=e.target.dataset.f;if(k&&editing)editing[k]=e.target.value});
+$('#fBody').addEventListener('click',e=>{if(e.target.id==='fDel'){finds=finds.filter(x=>x.id!==editing.id);saveFinds();closeFind();drawFinds()}});
+function closeFind(){$('#fSheet').hidden=true;document.body.style.overflow='';editing=null}
+$('#fClose').onclick=closeFind;
+$('#fSave').onclick=()=>{const i=finds.findIndex(x=>x.id===editing.id);if(i>=0)finds[i]=editing;else finds.unshift(editing);saveFinds();closeFind();drawFinds();toast('Saved')};
+$('#fNew').onclick=()=>openFind({id:Date.now().toString(36),title:'',where:'',url:'',ask:'',paid:'',est:'',sold:'',status:'Watching',notes:'',thumb:'',score:'',date:new Date().toISOString().slice(0,10)});
+$('#findList').onclick=e=>{const c=e.target.closest('.find');if(c){const f=finds.find(x=>x.id===c.dataset.id);if(f)openFind(f)}};
+$('#bkOut').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'sleeperhunter',v:1,finds})],{type:'application/json'}));a.download='sleeperhunter-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.finds))throw 0;const have=new Set(finds.map(x=>x.id));j.finds.forEach(x=>{if(!have.has(x.id))finds.push(x)});saveFinds();drawFinds();toast('Restored')}catch(_){toast('Not a Sleeper Hunter backup')}e.target.value=''};
+
+/* ---------------- boot ---------------- */
+drawChips();drawMakers();drawDaily(false);saveFinds();
+const h0=location.hash.slice(1);if(['appraise','tells','finds'].includes(h0))go(h0);
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['hunt','appraise','tells','finds'].includes(v))go(v)});
+</script>
+</body>
+</html>

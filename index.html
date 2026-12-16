@@ -3,503 +3,1117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4ecda">
-<link rel="icon" href="data:,">
-<title>Sleeper Hunter — mislabeled treasures</title>
+<meta name="theme-color" content="#0c0d0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sleeper Hunter">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0d0f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c8f25a' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23c8f25a'/%3E%3C/svg%3E">
+<title>Sleeper Hunter — live underpriced listings</title>
 <style>
-/* ================================================================
-   SLEEPER HUNTER — "auction lot tag" style
-   Card-stock tags with punched holes and string, oxblood ink, gilt
-   rules, old-style serif numerals. Every saved find is a lot tag; the
-   AI appraisal is written up like a catalog entry.
-   ================================================================ */
+/* =====================================================================
+   SLEEPER HUNTER v2
+   Quiet graphite surfaces, one signal colour, numbers set like a
+   trading desk. The signature piece is the price ruler on every hit:
+   each comparable listing is a tick, the median is a line, and the
+   listing you're looking at is the bright dot far to the left.
+   ===================================================================== */
 :root{
-  --paper:#f4ecda;--card:#fffaf0;--ink:#2a1d15;--ink2:#6b5847;--ox:#7a1e22;--gilt:#a8843a;--rule:#d9ccb0;--green:#2f5d3a;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
-  --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --bg:#0c0d0f;--bg2:#111316;--s1:#15171b;--s2:#1b1e23;--s3:#23272d;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+  --t1:#eeece6;--t2:#a3a39c;--t3:#6d6e6a;
+  --sig:#c8f25a;--sig-ink:#10140a;--sig-soft:rgba(200,242,90,.12);
+  --warm:#f2b25a;--warm-soft:rgba(242,178,90,.12);
+  --hot:#ff6a4d;--hot-soft:rgba(255,106,77,.12);
+  --sky:#8fb8ff;
+  --r:16px;--r2:11px;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.6);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI Variable Display","Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
 }
+@media (prefers-color-scheme: light){:root{
+  --bg:#f3f2ee;--bg2:#ecebe6;--s1:#fbfaf7;--s2:#f3f2ed;--s3:#e8e6e0;
+  --line:rgba(20,20,15,.08);--line2:rgba(20,20,15,.14);
+  --t1:#16171a;--t2:#5d5e5a;--t3:#8f8f89;
+  --sig:#4f7d00;--sig-ink:#fbfff0;--sig-soft:rgba(79,125,0,.1);
+  --warm:#a86a00;--warm-soft:rgba(168,106,0,.1);--hot:#c8371c;--hot-soft:rgba(200,55,28,.09);--sky:#2f62c8;
+  --shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 28px -16px rgba(30,30,20,.28);
+  color-scheme:light;
+}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--serif);-webkit-text-size-adjust:100%;font-variant-numeric:oldstyle-nums}
-body{padding-bottom:calc(74px + env(safe-area-inset-bottom));background-image:radial-gradient(rgba(122,30,34,.035) 1px,transparent 1px);background-size:5px 5px}
-a{color:var(--ox)}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 var(--sans);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;font-feature-settings:"tnum" 1,"cv11" 1}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom));min-height:100vh;
+  background:radial-gradient(1200px 500px at 85% -10%,var(--sig-soft),transparent 60%),var(--bg)}
+a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
-header.top{position:sticky;top:0;z-index:20;background:var(--paper);padding:12px 16px 8px;border-bottom:1px solid var(--gilt);box-shadow:0 3px 0 -2px var(--gilt)}
-.logo{font:italic 700 25px/1 var(--serif);letter-spacing:.01em}
-.logo span{color:var(--ox);font-style:normal;font-variant:small-caps;letter-spacing:.06em}
-.tag-line{font:13px/1.3 var(--sans);color:var(--ink2);margin-top:3px}
-main{max-width:720px;margin:0 auto;padding:12px 14px}
-.view{display:none}.view.on{display:block}
-h2{font:600 13px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ox);margin:22px 0 8px;display:flex;align-items:center;gap:10px}
-h2::after{content:"";flex:1;height:1px;background:var(--gilt)}
-h3{font:italic 700 19px/1.2 var(--serif);margin:12px 0 4px}
-p{margin:6px 0 10px}
-.small{font-size:14px}.muted{color:var(--ink2)}.sans{font-family:var(--sans)}
-.lbl{font:600 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label.f{display:block}
-label.f>span{display:block;font:600 11px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:3px}
-input[type=text],input[type=number],input[type=url],input[type=password],select,textarea{width:100%;min-height:46px;border:1px solid var(--ink2);border-radius:3px;background:var(--card);padding:9px 11px;font:15px/1.3 var(--sans)}
-textarea{min-height:84px;resize:vertical}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #e8c56b;outline-offset:1px}
-.btn{min-height:46px;border:1px solid var(--ox);background:var(--ox);color:#fff8ec;padding:9px 16px;border-radius:3px;font:600 14px/1.1 var(--sans);letter-spacing:.04em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.btn.ghost{background:transparent;color:var(--ox)}
-.btn.sm{min-height:38px;padding:6px 11px;font-size:13px}
+button{cursor:pointer}
+::selection{background:var(--sig);color:var(--sig-ink)}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:30;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.mark{width:34px;height:34px;flex:none}
+.word{flex:1;min-width:0}
+.word b{display:block;font:650 17px/1.1 var(--display);letter-spacing:-.015em}
+.status{display:flex;align-items:center;gap:7px;font:500 12px/1.2 var(--mono);color:var(--t2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--t3);flex:none}
+.dot.live{background:var(--sig);box-shadow:0 0 0 0 var(--sig);animation:ping 1.8s infinite}
+.dot.busy{background:var(--warm)}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sig) 60%,transparent)}80%,100%{box-shadow:0 0 0 9px transparent}}
+.arm{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--s2);font:650 13px/1 var(--sans);letter-spacing:.02em;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.arm .ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--t2)}
+.arm.on{background:var(--sig);border-color:var(--sig);color:var(--sig-ink)}
+.arm.on .ring{border-color:var(--sig-ink);background:var(--sig-ink)}
+.banner{max-width:760px;margin:10px auto 0;padding:0 16px}
+.banner div{border:1px dashed var(--line2);border-radius:var(--r2);padding:9px 12px;font:500 12.5px/1.4 var(--sans);color:var(--t2);display:flex;gap:10px;align-items:center}
+.banner b{color:var(--warm);font-weight:650}
+
+main{max-width:760px;margin:0 auto;padding:6px 16px 24px}
+.view{display:none;animation:fade .25s ease}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- type ---------- */
+h1{font:700 30px/1.08 var(--display);letter-spacing:-.03em;margin:18px 0 4px}
+h2{font:600 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin:26px 2px 10px}
+.lede{color:var(--t2);margin:0 0 14px;max-width:56ch}
+.muted{color:var(--t2)}.faint{color:var(--t3)}
+.mono{font-family:var(--mono)}
+.small{font-size:13px}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:14px}
+.stack>*+*{margin-top:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* ---------- controls ---------- */
+.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);font:600 14px/1 var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+.btn.sig{background:var(--sig);color:var(--sig-ink);border-color:var(--sig)}
+.btn.ghost{background:transparent}
+.btn.sm{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.wide{width:100%}
 .btn:disabled{opacity:.45;cursor:default}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{min-height:40px;border:1px solid var(--ink2);border-radius:20px;background:var(--card);padding:7px 13px;font:14px/1 var(--sans);cursor:pointer}
-.chip.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
-/* lot tag */
-.tagc{position:relative;background:var(--card);border:1px solid var(--rule);margin:12px 0;padding:14px 14px 12px 40px;clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 calc(100% - 18px),0 18px);box-shadow:0 1px 0 var(--rule)}
-.tagc::before{content:"";position:absolute;left:12px;top:24px;width:14px;height:14px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px var(--gilt)}
-.tagc .lot{font:600 11px/1 var(--sans);letter-spacing:.14em;color:var(--gilt);text-transform:uppercase}
-.tagc .ttl{font:italic 700 19px/1.2 var(--serif);margin:3px 0 2px}
-.tagc .note{font-size:14px;color:var(--ink2)}
-.vars{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.var{border-top:1px dashed var(--rule);padding-top:8px}
-.var .q{font:600 15px/1.2 var(--sans);margin-bottom:6px}
-.var .q s{color:var(--ink2);font-weight:400;text-decoration:none;font-size:13px}
-.plinks{display:flex;flex-wrap:wrap;gap:6px}
-.pl{min-height:36px;display:inline-flex;align-items:center;padding:5px 10px;border:1px solid var(--rule);border-radius:3px;background:#fff;font:13px/1 var(--sans);color:var(--ink);text-decoration:none}
-.more summary{min-height:40px;display:flex;align-items:center;font:600 13px/1 var(--sans);color:var(--ox);cursor:pointer;border-top:1px dashed var(--rule);margin-top:8px}
-.more .vars{margin-top:0}
-.pl.sold{border-color:var(--green);color:var(--green)}
-.pl:visited{color:#8a7a6b;background:#f3eee4}
-.daily li{margin:7px 0;list-style:none;display:flex;gap:10px;align-items:flex-start}
-.daily{padding:0;margin:8px 0}
-.daily input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--ox)}
-.daily .done a{text-decoration:line-through;color:var(--ink2)}
-.box{background:var(--card);border:1px solid var(--rule);padding:12px 14px;margin:10px 0}
-.warn{border-left:4px solid var(--ox);background:var(--card);padding:10px 12px;margin:10px 0;font:14px/1.45 var(--sans)}
-.warn.g{border-color:var(--gilt)}
-.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-.thumbs div{position:relative;width:78px;height:78px;border:1px solid var(--rule);background:#fff}
-.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-.thumbs button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:#fff;font:16px/1 var(--sans);cursor:pointer}
-.drop{display:flex;align-items:center;justify-content:center;min-height:78px;border:1.5px dashed var(--ink2);border-radius:3px;background:var(--card);cursor:pointer;font:14px/1.3 var(--sans);color:var(--ink2);text-align:center;padding:10px}
-/* catalog entry (appraisal) */
-.entry{background:var(--card);border:1px solid var(--gilt);outline:1px solid var(--gilt);outline-offset:3px;padding:16px;margin:16px 4px}
-.entry .hd{display:flex;gap:14px;align-items:center}
-.dial{width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 30px/1 var(--serif);color:var(--ox);background:conic-gradient(var(--ox) calc(var(--s)*10%),var(--rule) 0);position:relative}
-.dial::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card)}
-.dial b{position:relative}
-.dial small{position:absolute;bottom:13px;font:600 9px/1 var(--sans);letter-spacing:.1em;color:var(--ink2)}
-.verdict{display:inline-block;font:700 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border:2px solid var(--ox);color:var(--ox);transform:rotate(-2deg)}
-.verdict.pass{border-color:var(--ink2);color:var(--ink2)}
-.verdict.buy{border-color:var(--green);color:var(--green)}
-.vals{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);margin:12px 0}
-.vals div{padding:9px 10px}
-.vals div+div{border-left:1px solid var(--rule)}
-.vals .v{font:700 19px/1.2 var(--serif)}
-.entry ul{margin:4px 0 8px;padding-left:20px}
-.entry li{margin:3px 0;font-size:15px}
-.cand{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--rule);padding:5px 0;font-size:15px}
-.cand i{font:600 12px/1.6 var(--sans);color:var(--ink2);font-style:normal;white-space:nowrap}
-details.tell{background:var(--card);border:1px solid var(--rule);margin:8px 0;padding:0 12px}
-details.tell summary{min-height:48px;display:flex;align-items:center;font:italic 700 18px/1.2 var(--serif);cursor:pointer;list-style:none}
-details.tell summary::after{content:"+";margin-left:auto;font:400 22px/1 var(--sans);color:var(--ox)}
-details.tell[open] summary::after{content:"–"}
-details.tell ul{margin:0 0 12px;padding-left:20px}
-details.tell li{margin:5px 0;font-size:15px}
-.find{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
-.find img{width:64px;height:64px;object-fit:cover;border:1px solid var(--rule);flex:none;background:#fff}
-.status{font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink2);padding:3px 6px;border-radius:2px}
-.tot{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--gilt);background:var(--card);text-align:center}
-.tot div{padding:9px 4px}.tot div+div{border-left:1px solid var(--rule)}
-.tot .v{font:700 18px/1.2 var(--serif)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;min-height:60px;border:0;background:transparent;color:#cbb9a3;font:600 11.5px/1.1 var(--sans);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-nav.tabs button.on{color:#fff;box-shadow:inset 0 3px 0 var(--gilt)}
-nav.tabs .i{display:block;font:19px/1 var(--serif);margin-bottom:4px}
-.sheet{position:fixed;inset:0;z-index:40;background:var(--paper);overflow:auto}
-.sheet .bar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--gilt);display:flex;gap:8px;align-items:center;padding:8px 12px;z-index:2}
-.sheet .inner{max-width:720px;margin:0 auto;padding:10px 14px 100px}
-.spin{display:inline-block;width:15px;height:15px;border:2px solid var(--ox);border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
-@keyframes sp{to{transform:rotate(360deg)}}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;font:14px/1.3 var(--sans);z-index:60;max-width:90vw;border-radius:3px}
-#boxed{background:var(--ox);color:#fff;padding:10px 14px;font:14px/1.4 var(--sans)}
-#boxed a{color:#fff;font-weight:700}
+.btn svg{width:16px;height:16px}
+label.f{display:block}
+label.f>span{display:block;font:600 11px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:0 0 6px 2px}
+input[type=text],input[type=number],input[type=url],input[type=password],input[type=search],select,textarea{width:100%;height:46px;border:1px solid var(--line2);border-radius:12px;background:var(--bg2);padding:0 13px;font:15px/1.2 var(--sans);outline:none;transition:border-color .15s,box-shadow .15s}
+textarea{height:auto;min-height:92px;padding:11px 13px;line-height:1.45;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--sig);box-shadow:0 0 0 3px var(--sig-soft)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid var(--line)}
+.sw:first-child{border-top:0}
+.sw small{display:block;color:var(--t3);font-size:12.5px;margin-top:2px}
+.tog{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:var(--s3);position:relative;flex:none;border:1px solid var(--line2);transition:background .2s;cursor:pointer}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--t1);transition:transform .2s}
+.tog:checked{background:var(--sig);border-color:var(--sig)}
+.tog:checked::after{transform:translateX(18px);background:var(--sig-ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{height:38px;border:0;border-radius:9px;background:transparent;color:var(--t2);font:600 13px/1 var(--sans)}
+.seg button.on{background:var(--s3);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:transparent;font:600 13px/1 var(--sans);color:var(--t2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+.chip i{font-style:normal;font-family:var(--mono);font-size:11.5px;opacity:.7}
+
+/* ---------- source pills ---------- */
+.src{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--t2)}
+.src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c,var(--t3))}
+.src.ebay{--c:#e5b84b}.src.reverb{--c:#ff7a45}.src.discogs{--c:#9aa3ad}.src.gsa{--c:#7fa7ff}
+
+/* ---------- radar head ---------- */
+.radar-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.kpi{padding:12px 12px 11px}
+.kpi b{display:block;font:650 22px/1 var(--display);letter-spacing:-.02em}
+.kpi span{display:block;font:600 10.5px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin-top:6px}
+.kpi b.sig{color:var(--sig)}
+
+/* ---------- hit card ---------- */
+.hit{position:relative;margin:12px 0;overflow:hidden}
+.hit.faded{opacity:.62}
+.hit-top{display:flex;align-items:center;gap:8px;padding:12px 14px 0;font:500 12px/1.2 var(--sans);color:var(--t3)}
+.hit-top .sp{flex:1}
+.hit-main{display:grid;grid-template-columns:84px 1fr;gap:13px;padding:10px 14px 0}
+.ph{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--s3);display:block;border:1px solid var(--line)}
+.ph.ph-gen{display:flex;align-items:center;justify-content:center;font:700 22px/1 var(--display);color:var(--t3);background:linear-gradient(135deg,var(--s3),var(--s2))}
+.ttl{font:550 15px/1.3 var(--sans);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.nums{display:flex;align-items:baseline;gap:12px;margin-top:8px;flex-wrap:wrap}
+.price{font:700 24px/1 var(--display);letter-spacing:-.02em}
+.price small{font:500 12px/1 var(--sans);color:var(--t3);letter-spacing:0;margin-left:4px}
+.off{font:700 15px/1 var(--mono);color:var(--sig);background:var(--sig-soft);padding:5px 8px;border-radius:8px}
+.off.sl{color:var(--warm);background:var(--warm-soft)}
+.est{font:500 12.5px/1.35 var(--sans);color:var(--t2);margin-top:6px}
+.est b{color:var(--t1);font-weight:650}
+.est .up{color:var(--sig);font-weight:650}
+
+/* the ruler */
+.ruler{margin:14px 14px 2px;position:relative;height:42px}
+.rl-track{position:absolute;left:0;right:0;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sig-soft),var(--s3) 45%,var(--s3))}
+.rl-tick{position:absolute;top:11px;width:2px;height:14px;border-radius:1px;background:var(--t3);opacity:.75;transform:translateX(-1px)}
+.rl-med{position:absolute;top:6px;width:2px;height:24px;background:var(--t1);transform:translateX(-1px);border-radius:1px}
+.rl-med::after{content:attr(data-l);position:absolute;top:-1px;left:6px;font:600 10px/1 var(--mono);color:var(--t2);white-space:nowrap}
+.rl-you{position:absolute;top:10px;width:16px;height:16px;border-radius:50%;background:var(--sig);transform:translateX(-8px);box-shadow:0 0 0 4px var(--sig-soft),0 0 18px var(--sig)}
+.rl-lab{position:absolute;top:31px;font:500 10.5px/1 var(--mono);color:var(--t3)}
+.rl-lab.r{right:0}.rl-lab.l{left:0}
+
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}
+.tag{font:600 11.5px/1 var(--sans);padding:6px 8px;border-radius:7px;background:var(--s2);color:var(--t2);border:1px solid var(--line)}
+.tag.good{color:var(--sig);background:var(--sig-soft);border-color:transparent}
+.tag.warn{color:var(--hot);background:var(--hot-soft);border-color:transparent}
+.tag.ai{color:var(--sky);background:color-mix(in srgb,var(--sky) 13%,transparent);border-color:transparent}
+.acts{display:grid;grid-template-columns:1.6fr 1fr 1fr 44px;gap:6px;padding:12px 14px 14px}
+.acts .btn{height:42px;padding:0 8px;font-size:13px}
+.ic{width:44px;padding:0!important}
+.ic.on{color:var(--sig);border-color:var(--sig)}
+
+details.why{margin:10px 14px 0;border-top:1px solid var(--line);padding-top:10px}
+details.why summary{list-style:none;cursor:pointer;font:600 12.5px/1 var(--sans);color:var(--t2);display:flex;align-items:center;gap:6px}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.why[open] summary::before{transform:rotate(45deg)}
+.comps{list-style:none;margin:10px 0 0;padding:0;font-size:12.5px}
+.comps li{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line);color:var(--t2)}
+.comps li b{font:600 12.5px/1.3 var(--mono);color:var(--t1)}
+.comps li.cut{text-decoration:line-through;opacity:.5}
+
+/* AI panel */
+.aip{margin:10px 14px 0;padding:12px 13px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:13.5px}
+.aip h4{margin:0 0 6px;font:650 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--sky);display:flex;gap:8px;align-items:center}
+.aip p{margin:4px 0}
+.aip ul{margin:6px 0 2px;padding-left:18px;color:var(--t2)}
+.aip .verdict{display:inline-block;font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:var(--s3);margin-left:auto}
+.aip .verdict.buy{background:var(--sig);color:var(--sig-ink)}
+.aip .verdict.pass{background:var(--hot-soft);color:var(--hot)}
+.aip table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+.aip td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.aip td:last-child{text-align:right;font-family:var(--mono);white-space:nowrap}
+.aip tr.tot td{font-weight:700;color:var(--t1)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--sky);animation:rot .8s linear infinite;display:inline-block;vertical-align:-2px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.aibar{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
+.aibar::-webkit-scrollbar{display:none}
+.aibar button{height:32px;padding:0 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--sky) 35%,transparent);background:transparent;color:var(--sky);font:600 12.5px/1 var(--sans);white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.aibar svg{width:14px;height:14px}
+
+/* empty */
+.empty{padding:36px 22px;text-align:center}
+.empty svg{width:56px;height:56px;color:var(--t3);margin-bottom:12px}
+.empty h3{margin:0 0 6px;font:650 17px/1.2 var(--display);letter-spacing:-.01em}
+.empty p{margin:0 auto 14px;color:var(--t2);max-width:38ch}
+
+/* watches */
+.wl{padding:14px;margin:10px 0}
+.wl-h{display:flex;gap:10px;align-items:flex-start}
+.wl-h h3{flex:1;margin:4px 0 2px;font:650 16px/1.25 var(--sans);letter-spacing:-.01em}
+.wl .meta{font:500 12px/1.5 var(--mono);color:var(--t3)}
+.wl .g3{margin-top:12px}
+.presets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px 0}
+.presets::-webkit-scrollbar{display:none}
+.hint{font-size:12.5px;color:var(--t3);margin:6px 2px 0}
+
+/* lab */
+.drop{display:flex;align-items:center;justify-content:center;gap:10px;height:64px;border:1.5px dashed var(--line2);border-radius:12px;color:var(--t2);font-weight:600;cursor:pointer}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs div{position:relative;width:70px;height:70px}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--t1);color:var(--bg);font-weight:700;line-height:1}
+
+/* finds */
+.fd{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;margin:8px 0}
+.fd img,.fd .ph{width:52px;height:52px;border-radius:10px}
+.fd .t{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fd .m{font:500 12px/1.3 var(--mono);color:var(--t3);margin-top:3px}
+.fd select{height:34px;width:auto;font-size:12.5px;padding:0 8px;border-radius:9px}
+
+/* settings */
+.set-src{padding:14px;margin:10px 0}
+.set-src h3{margin:0;font:650 15px/1.2 var(--sans);display:flex;align-items:center;gap:10px}
+.set-src .st{margin-left:auto;font:600 11.5px/1 var(--mono);color:var(--t3)}
+.set-src .st.ok{color:var(--sig)}.set-src .st.bad{color:var(--hot)}
+.set-src p{margin:6px 0 12px;font-size:13px;color:var(--t2)}
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line)}
+.tabs-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+nav.tabs button{height:56px;border:0;background:transparent;color:var(--t3);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 10.5px/1 var(--sans);letter-spacing:.02em;position:relative}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--t1)}
+nav.tabs button.on::before{content:"";position:absolute;top:0;width:22px;height:2px;border-radius:2px;background:var(--sig)}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--sig);color:var(--sig-ink);font:700 10px/17px var(--mono)}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--t1);color:var(--bg);font:600 13px/1.35 var(--sans);padding:11px 15px;border-radius:12px;z-index:60;max-width:min(92vw,480px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{margin:30px 0 0;font-size:12.5px;color:var(--t3);text-align:center}
+.foot a{color:var(--t2)}
+@media (min-width:640px){.hit-main{grid-template-columns:104px 1fr}.ph{width:104px;height:104px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="boxed" hidden>Links and the AI appraiser may not work in this preview. Open the hosted copy: <a href="https://7itb7.github.io/sleeperhunter/" target="_blank" rel="noopener">7itb7.github.io/sleeperhunter</a></div>
+
 <header class="top">
-  <div class="logo">Sleeper <span>Hunter</span></div>
-  <div class="tag-line">Treasures listed by people who don't know what they have</div>
+  <div class="top-in">
+    <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
+      <rect x=".5" y=".5" width="33" height="33" rx="10" fill="var(--s2)" stroke="var(--line2)"/>
+      <circle cx="17" cy="17" r="10.5" fill="none" stroke="var(--t3)" stroke-width="1.2" opacity=".6"/>
+      <circle cx="17" cy="17" r="6" fill="none" stroke="var(--t3)" stroke-width="1.2" opacity=".6"/>
+      <path d="M17 17 L17 6.5 A10.5 10.5 0 0 1 26.1 11.75 Z" fill="var(--sig)" opacity=".28"/>
+      <circle cx="22.6" cy="11.8" r="2.1" fill="var(--sig)"/>
+    </svg>
+    <div class="word"><b>Sleeper Hunter</b><div class="status" id="status"><span class="dot"></span>idle</div></div>
+    <button class="arm" id="arm" aria-pressed="false"><span class="ring"></span><span id="armTxt">Arm</span></button>
+  </div>
 </header>
+<div class="banner" id="demoBar" hidden><div><b>Demo</b><span>These are made-up listings so you can see how it works. Connect a marketplace in Settings to scan for real.</span></div></div>
 
 <main>
-<!-- ================= HUNT ================= -->
-<section class="view on" id="v-hunt">
-  <div class="warn g">Most sellers who misspell a maker get fewer bidders. These searches look for those listings, plus vague "estate find" listings. <b>Bid only what you'd be fine losing if it turns out ordinary.</b></div>
-
-  <h2>Today's ten</h2>
-  <p class="small muted sans" id="dailyNote"></p>
-  <ul class="daily" id="daily"></ul>
-  <button class="btn ghost sm" id="reroll">New ten</button>
-
-  <h2>Hunt by category</h2>
-  <div class="chips" id="catChips"></div>
-  <h2>Where to look</h2>
-  <div class="chips" id="platChips"></div>
-  <div id="makers"></div>
+<!-- ================= RADAR ================= -->
+<section class="view on" id="v-radar">
+  <div class="radar-head">
+    <div><h1>Radar</h1><p class="lede" style="margin:0">Fresh listings priced well under what the same thing usually goes for.</p></div>
+  </div>
+  <div class="kpis">
+    <div class="card kpi"><b id="kNew" class="sig">0</b><span>New hits</span></div>
+    <div class="card kpi"><b id="kBest">—</b><span>Best gap</span></div>
+    <div class="card kpi"><b id="kFlip">—</b><span>Top flip</span></div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:14px">
+    <div class="chips" id="feedChips" style="flex:1;min-width:0"></div>
+    <button class="btn sm" id="scanNow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>Scan</button>
+  </div>
+  <div id="feed"></div>
 </section>
 
-<!-- ================= APPRAISE ================= -->
-<section class="view" id="v-appraise">
-  <h2>The listing</h2>
-  <p class="small muted sans">Screenshot the listing photos (and any close-ups of marks or signatures), add them here, and paste what the seller wrote.</p>
-  <label class="drop" id="dropZone"><input type="file" id="pics" accept="image/*" multiple hidden>Tap to add up to 5 photos</label>
-  <div class="thumbs" id="thumbs"></div>
-  <label class="f"><span>Listing title</span><input type="text" id="aTitle" placeholder="e.g. Old glass vase signed Stueben estate find"></label>
-  <div class="grid2" style="margin-top:10px">
-    <label class="f"><span>Price or current bid $</span><input type="number" id="aPrice" min="0" step="1" inputmode="decimal"></label>
-    <label class="f"><span>Where</span><select id="aWhere"><option>eBay</option><option>ShopGoodwill</option><option>HiBid</option><option>LiveAuctioneers</option><option>Facebook Marketplace</option><option>Estate sale</option><option>Yard sale / thrift</option><option>Other</option></select></label>
-  </div>
-  <label class="f" style="margin-top:10px"><span>Seller's description</span><textarea id="aDesc" placeholder="Paste it here, including size and condition"></textarea></label>
-  <label class="f" style="margin-top:10px"><span>Link (optional)</span><input type="url" id="aUrl" placeholder="https://"></label>
-  <div class="row" style="margin-top:14px">
-    <button class="btn" id="aGo" style="flex:1">Appraise with AI</button>
-    <button class="btn ghost" id="aCopy">Copy prompt for the Claude app</button>
-  </div>
-  <p class="small muted sans" style="margin-top:6px">No API key? Tap "Copy prompt", open the Claude app, paste it and attach the same photos.</p>
-  <div id="aOut"></div>
+<!-- ================= WATCHES ================= -->
+<section class="view" id="v-watch">
+  <h1>Watches</h1>
+  <p class="lede">Each watch is a search the radar runs on a loop. Narrow searches price better: "1986 fleer jordan #57 psa 8" beats "basketball cards".</p>
+  <div id="watchList"></div>
 
-  <h2>AI settings</h2>
-  <div class="box sans small">
-    <label class="f"><span>Anthropic API key</span><input type="password" id="key" placeholder="sk-ant-…" autocomplete="off"></label>
-    <label class="f" style="margin-top:8px"><span>Model</span><select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (cheaper)</option><option value="claude-opus-5-5">Claude Opus 5.5 (sharper eye)</option></select></label>
-    <p class="muted" style="margin:8px 0 0">The key is stored only in this browser and is sent only to Anthropic. Each appraisal costs a few cents on Sonnet, more on Opus.</p>
+  <h2 id="wfTitle">New watch</h2>
+  <div class="card pad stack" id="wForm">
+    <div class="seg" id="wSrc">
+      <button data-s="ebay" class="on">eBay</button><button data-s="reverb">Reverb</button><button data-s="discogs">Discogs</button><button data-s="gsa">Gov surplus</button>
+    </div>
+    <p class="hint" id="wSrcHint"></p>
+    <div class="presets" id="presets"></div>
+    <label class="f"><span>Search words</span><input type="text" id="wQ" placeholder="1986 fleer michael jordan #57 psa 8" autocomplete="off"></label>
+    <label class="f"><span>Name (optional)</span><input type="text" id="wName" placeholder="Jordan rookie PSA 8" autocomplete="off"></label>
+    <div class="g2" data-for="ebay reverb gsa">
+      <label class="f"><span id="wMinL">Min price $</span><input type="number" id="wMin" inputmode="decimal" placeholder="0"></label>
+      <label class="f"><span id="wMaxL">Max price $</span><input type="number" id="wMax" inputmode="decimal" placeholder="any"></label>
+    </div>
+    <div class="g2" data-for="ebay">
+      <label class="f"><span>eBay category ID</span><input type="text" id="wCat" inputmode="numeric" placeholder="optional"></label>
+      <label class="f"><span>Your value $</span><input type="number" id="wVal" inputmode="decimal" placeholder="auto"></label>
+    </div>
+    <label class="f" data-for="gsa"><span>eBay search used to price it</span><input type="text" id="wCompQ" placeholder="fluke 87v multimeter"></label>
+    <label class="f" data-for="reverb gsa discogs"><span>Your value $ (optional)</span><input type="number" id="wVal2" inputmode="decimal" placeholder="auto"></label>
+    <label class="f" data-for="ebay reverb gsa"><span>Must include (comma separated)</span><input type="text" id="wMust" placeholder="psa"></label>
+    <label class="f" data-for="ebay reverb gsa"><span>Skip titles with (comma separated)</span><input type="text" id="wSkip" placeholder="lot, damaged"></label>
+    <div class="sw" data-for="ebay"><div>Hunt misspellings too<small>Also searches typo versions of the main word. Misspelled listings get fewer buyers.</small></div><input type="checkbox" class="tog" id="wTypo"></div>
+    <div class="g2"><button class="btn pri" id="wSave">Save watch</button><button class="btn ghost" id="wClear">Clear</button></div>
   </div>
 </section>
 
-<!-- ================= TELLS ================= -->
-<section class="view" id="v-tells">
-  <div class="warn">Fakers copy exactly the names people search for: Tiffany, Rolex, Remington bronzes, Chinese reign marks, "signed" Picasso and Dalí prints. A signature proves nothing by itself. Quality, construction and age clues matter more.</div>
-  <h2>Field guide</h2>
-  <div id="tellList"></div>
-  <h2>Before you sell high</h2>
-  <p>If something looks like a real sleeper, get it confirmed before you list it. Big auction houses review photos for free: Bonhams Skinner (Massachusetts), Heritage, Christie's, Sotheby's and Doyle all take online estimate requests. Their consignment fee usually beats selling a misidentified piece cheap.</p>
-  <h2>Don't touch</h2>
-  <ul>
-    <li>Ivory. Federal and many state laws restrict selling it.</li>
-    <li>Migratory bird feathers, eagle parts, and possible Native American grave or ceremonial objects.</li>
-    <li>Anything that looks stolen: museum numbers, cut-out labels, or a seller who won't say where it came from.</li>
-  </ul>
+<!-- ================= LAB ================= -->
+<section class="view" id="v-lab">
+  <h1>Lab</h1>
+  <p class="lede">For listings the radar can't reach, like Facebook Marketplace, estate sales and auction sites. Paste what the seller wrote, add photos, and let AI take a second look.</p>
+  <div class="card pad stack">
+    <label class="f"><span>Title</span><input type="text" id="lTitle" placeholder="Box of old tools from grandpa's garage" autocomplete="off"></label>
+    <div class="g2">
+      <label class="f"><span>Price or bid $</span><input type="number" id="lPrice" inputmode="decimal"></label>
+      <label class="f"><span>Where</span><select id="lWhere"><option>Facebook Marketplace</option><option>eBay</option><option>ShopGoodwill</option><option>HiBid</option><option>Estate sale</option><option>Craigslist</option><option>Yard sale</option><option>Other</option></select></label>
+    </div>
+    <label class="f"><span>Seller's description</span><textarea id="lDesc" placeholder="Paste everything they wrote, including size and condition"></textarea></label>
+    <label class="drop" id="lDrop"><input type="file" id="lPics" accept="image/*" multiple hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Add up to 4 photos</label>
+    <div class="thumbs" id="lThumbs"></div>
+    <div class="g2">
+      <button class="btn pri" id="lSight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Second Sight</button>
+      <button class="btn" id="lBreak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Break the lot</button>
+    </div>
+    <p class="hint"><b>Second Sight</b> looks at the photos, not the title, and tells you when the picture shows something worth more than the seller says. <b>Break the lot</b> splits a box or bundle into the pieces worth selling and prices each one.</p>
+  </div>
+  <div id="labOut"></div>
 </section>
 
 <!-- ================= FINDS ================= -->
 <section class="view" id="v-finds">
-  <div class="tot" id="totals"></div>
-  <div class="row" style="margin:12px 0"><button class="btn" id="fNew" style="flex:1">+ Add a find</button></div>
+  <h1>Finds</h1>
+  <p class="lede">Hits you saved. They share one list with Sleeper Hunter Classic, so nothing you saved before is lost.</p>
+  <div class="kpis" id="fKpis"></div>
   <div id="findList"></div>
-  <h2>Backup</h2>
-  <p class="small muted sans">Finds live only in this browser. Download a backup now and then.</p>
-  <div class="row"><button class="btn ghost sm" id="bkOut">Download backup</button><label class="btn ghost sm">Restore<input type="file" id="bkIn" accept=".json" hidden></label></div>
+  <p class="hint">To edit prices and notes in detail, open the <a href="classic.html#finds">full ledger in Classic</a>.</p>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="view" id="v-set">
+  <h1>Settings</h1>
+  <p class="lede">Keys stay in this browser. Each one only goes to its own marketplace or your own relay.</p>
+
+  <h2>Marketplaces</h2>
+  <div class="card set-src">
+    <h3><span class="src reverb">Reverb</span><span class="st" id="stReverb">no key needed</span></h3>
+    <p>Music gear. Works with no sign-up.</p>
+    <button class="btn sm" data-test="reverb">Test Reverb</button>
+  </div>
+  <div class="card set-src">
+    <h3><span class="src gsa">GSA Auctions</span><span class="st" id="stGsa"></span></h3>
+    <p>Federal government surplus: tools, electronics, vehicles, lab gear. Free key from api.data.gov. It works with the word DEMO_KEY for a few tries a day.</p>
+    <label class="f"><span>api.data.gov key</span><input type="password" id="sGsa" placeholder="DEMO_KEY" autocomplete="off"></label>
+    <button class="btn sm" data-test="gsa" style="margin-top:10px">Test GSA</button>
+  </div>
+  <div class="card set-src">
+    <h3><span class="src discogs">Discogs</span><span class="st" id="stDiscogs"></span></h3>
+    <p>Records, CDs and tapes. Needs a free personal access token from your Discogs account's Developers settings.</p>
+    <label class="f"><span>Discogs token</span><input type="password" id="sDiscogs" autocomplete="off"></label>
+    <button class="btn sm" data-test="discogs" style="margin-top:10px">Test Discogs</button>
+  </div>
+  <div class="card set-src">
+    <h3><span class="src ebay">eBay + relay</span><span class="st" id="stEbay"></span></h3>
+    <p>eBay only talks to a small server that holds your eBay keys. It's the same free Cloudflare relay TRIPWIRE used. SETUP.md in the app's GitHub repo walks you through it in about 20 minutes.</p>
+    <label class="f"><span>Relay URL</span><input type="url" id="sWorker" placeholder="https://sleeper.yourname.workers.dev" autocomplete="off"></label>
+    <label class="f" style="margin-top:10px"><span>Relay access key</span><input type="password" id="sKey" autocomplete="off"></label>
+    <button class="btn sm" data-test="ebay" style="margin-top:10px">Test relay</button>
+  </div>
+  <div class="card pad"><div class="sw"><div>Demo mode<small>Made-up listings for every source. Turn off once a marketplace works.</small></div><input type="checkbox" class="tog" id="sDemo"></div></div>
+
+  <h2>Deal rules</h2>
+  <div class="card pad">
+    <div class="g2">
+      <label class="f"><span>Min gap %</span><input type="number" id="sDisc" inputmode="decimal"></label>
+      <label class="f"><span>Min flip profit $</span><input type="number" id="sProfit" inputmode="decimal"></label>
+      <label class="f"><span>Check every (min)</span><input type="number" id="sInt" inputmode="decimal"></label>
+      <label class="f"><span>Min comparables</span><input type="number" id="sComps" inputmode="numeric"></label>
+      <label class="f"><span>Asking→sold factor</span><input type="number" id="sFactor" inputmode="decimal" step="0.05"></label>
+      <label class="f"><span>Resale fee %</span><input type="number" id="sFee" inputmode="decimal"></label>
+      <label class="f"><span>Your ship-out $</span><input type="number" id="sShip" inputmode="decimal"></label>
+      <label class="f"><span>Comp refresh (hrs)</span><input type="number" id="sPoolHrs" inputmode="decimal"></label>
+    </div>
+    <p class="hint">The marketplaces only share asking prices, not sold prices. Asking prices run high, so the middle asking price is multiplied by the factor (0.80 means it'll likely sell for 80% of asking). Profit assumes you resell on eBay.</p>
+    <div class="sw" style="margin-top:8px"><div>US sellers only</div><input type="checkbox" class="tog" id="sUS"></div>
+    <div class="sw"><div>Show sleepers<small>Listings too odd to price that still show 2 or more seller tells</small></div><input type="checkbox" class="tog" id="sSleep"></div>
+    <label class="f" style="margin-top:8px"><span>Always skip titles containing</span><textarea id="sExcl"></textarea></label>
+  </div>
+
+  <h2>AI (optional)</h2>
+  <div class="card pad stack">
+    <p class="small muted" style="margin:0">Everything above works without AI. AI adds Second Sight, Comp Check and Break the lot. It runs only when you tap it, plus Comp Check on new hits if you turn that on.</p>
+    <div class="seg" id="sProv"><button data-p="openrouter" class="on">OpenRouter</button><button data-p="anthropic">Anthropic</button></div>
+    <label class="f"><span>API key</span><input type="password" id="sAiKey" autocomplete="off" placeholder="sk-or-…"></label>
+    <label class="f"><span>Model</span><input type="text" id="sModel" list="modelList" autocomplete="off"></label>
+    <datalist id="modelList"></datalist>
+    <div class="sw"><div>Comp Check new hits<small>AI throws out comparables that aren't the same item before a hit alerts you. Text only, about a tenth of a cent each.</small></div><input type="checkbox" class="tog" id="sAutoJudge"></div>
+    <label class="f"><span>Daily AI call limit</span><input type="number" id="sCap" inputmode="numeric"></label>
+    <p class="hint" id="aiUse"></p>
+  </div>
+
+  <h2>Alerts</h2>
+  <div class="card pad">
+    <div class="sw"><div>Sound and vibrate on a hit</div><input type="checkbox" class="tog" id="sSound"></div>
+    <div class="sw"><div>Keep screen awake while armed</div><input type="checkbox" class="tog" id="sWake"></div>
+    <button class="btn wide" id="sNotif" style="margin-top:8px">Allow phone notifications</button>
+    <p class="hint">Alerts only fire while this page is open. On an iPhone, add it to your Home Screen first.</p>
+  </div>
+
+  <h2>Data</h2>
+  <div class="card pad">
+    <div class="g2"><button class="btn" id="sExport">Back up</button><label class="btn">Restore<input type="file" id="sImport" accept=".json" hidden></label></div>
+    <button class="btn wide ghost" id="sClear" style="margin-top:8px">Clear all hits</button>
+    <p class="hint" id="usage"></p>
+  </div>
+  <p class="foot">Looking for the old link lists, Tells and Appraise? <a href="classic.html">Open Sleeper Hunter Classic</a>.<br>Sleeper Hunter only finds and flags. It never buys or bids for you.</p>
 </section>
 </main>
 
-<nav class="tabs" id="tabs">
-  <button data-go="hunt" class="on"><span class="i">⌕</span>Hunt</button>
-  <button data-go="appraise"><span class="i">◎</span>Appraise</button>
-  <button data-go="tells"><span class="i">❦</span>Tells</button>
-  <button data-go="finds"><span class="i" id="findCount">0</span>Finds</button>
-</nav>
-
-<div class="sheet" id="fSheet" hidden>
-  <div class="bar"><button class="btn ghost sm" id="fClose">← Back</button><div style="flex:1"></div><button class="btn sm" id="fSave">Save</button></div>
-  <div class="inner" id="fBody"></div>
-</div>
+<nav class="tabs" id="tabs"><div class="tabs-in">
+  <button data-go="radar" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>Radar<span class="badge" id="nb" hidden>0</span></button>
+  <button data-go="watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="2"/></svg>Watches</button>
+  <button data-go="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 14h9"/></svg>Lab</button>
+  <button data-go="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Finds</button>
+  <button data-go="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
+(()=>{
 'use strict';
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>n==null||n===''||!isFinite(n)?'—':'$'+Math.round(+n).toLocaleString('en-US');
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const setHash=h=>{try{history.replaceState(null,'','#'+h)}catch(e){}};
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
-if(window.origin==='null'||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname))$('#boxed').hidden=false;
+const $=id=>document.getElementById(id);
+const KEY='sh2';
+const SRC={ebay:'eBay',reverb:'Reverb',discogs:'Discogs',gsa:'GSA Auctions'};
 
-/* ---------------- data ---------------- */
-// [display name, word to misspell, search hint, note, known misspellings]
-const CATS={
- glass:['Art glass',[
-  ['Tiffany Studios / L.C. Tiffany','tiffany','favrile','Favrile glass and lamps. Signatures are faked constantly; quality and iridescence tell more.',['tiffiny','tifany','tiffeny','tiffanny']],
-  ['Steuben','steuben','glass','Aurene, Verre de Soie, crystal. Acid-stamped fleur-de-lis on older pieces.',['stueben','stuben','stuebon']],
-  ['Lalique','lalique','glass','"R. Lalique" (before 1945) is worth far more than "Lalique France".',['lalique','lalic','lalique','lallique']],
-  ['Daum Nancy','daum','nancy','French cameo and pâte-de-verre.',['dahm','daume']],
-  ['Gallé','galle','cameo','French cameo glass. Many "Galle" pieces are modern Romanian copies.',['gale','gallie']],
-  ['Loetz','loetz','glass','Austrian iridescent glass, often unsigned and sold cheap as "carnival".',['lotz','loets','loez']],
-  ['Quezal','quezal','shade','American iridescent shades and vases.',['quezel','quesal','quetzal']],
-  ['Venini / Murano','venini','murano','Signed Venini acid stamp is the prize among Murano.',['venni','vinini']]]],
- pottery:['Art pottery',[
-  ['Rookwood','rookwood','pottery','Flame mark with a Roman numeral year. Artist-signed vellum pieces bring the most.',['rookwod','rockwood','rookewood']],
-  ['Grueby','grueby','pottery','Matte green Arts & Crafts. Often unmarked or faint mark.',['gruby','gruebe','greuby']],
-  ['George Ohr','ohr','biloxi','"Mad Potter of Biloxi". Twisted, crumpled forms.',['ohr pottery','g e ohr']],
-  ['Van Briggle','briggle','pottery','Early (pre-1920) pieces with dates are the valuable ones.',['brigle','van brigel','vanbriggle']],
-  ['Newcomb College','newcomb','pottery','Carved bayou scenes, NC monogram.',['newcomb','newcom','newcombe']],
-  ['Teco','teco','pottery','Architectural forms, matte green.',['teko']],
-  ['Marblehead','marblehead','pottery','Massachusetts Arts & Crafts, ship mark.',['marble head','marbelhead']],
-  ['Martin Brothers','martin brothers','bird','Grotesque "wally birds". Huge money, many fakes.',['martin bros','martinware']]]],
- silver:['Silver',[
-  ['Georg Jensen','jensen','sterling','Danish silver and jewelry, often mislisted as "Danish 925".',['jenson','jenssen','georg jenson']],
-  ['Tiffany & Co. sterling','tiffany','sterling','Pattern and date marks matter.',['tiffiny sterling','tifany sterling']],
-  ['Gorham','gorham','sterling','Martelé hand-hammered line is the big one.',['gorhum','gorhan','gorman sterling']],
-  ['Kalo Shop','kalo','sterling','Chicago Arts & Crafts hand-wrought silver.',['kalo shop','calo']],
-  ['Unger Brothers','unger','sterling','Art Nouveau pieces.',['ungar','unger bros']],
-  ['Unmarked heavy silver','sterling','lot','Check for "925", "STERLING", lion marks. Weigh it — scrap value is the floor.',['unmarked silver','tested silver','silver lot']]]],
- jewelry:['Jewelry',[
-  ['Cartier','cartier','vintage','Look for serial numbers and French eagle-head marks.',['cartiere','carter','cartie']],
-  ['Van Cleef & Arpels','van cleef','vintage','Alhambra, serial numbers.',['van cleaf','vancleef','van clef']],
-  ['David Webb','webb','enamel','Bold 18k enamel animals.',['david web']],
-  ['William Spratling / Taxco','spratling','taxco','Mexican silver; early marks bring the most.',['spratlin','spratting','taxco silver']],
-  ['Old pawn Navajo / Zuni','navajo','old pawn','Ingot silver, natural turquoise, early hallmarks.',['navaho','navjo','zuni old']],
-  ['Junk jewelry lots','jewelry lot','estate','Sellers dump gold and silver into costume lots. Look for 14K/18K/585/750 stamps in photos.',['grandmas jewelry','junk drawer jewelry','costume jewelry lot']]]],
- watches:['Watches',[
-  ['Rolex','rolex','vintage','Fakes everywhere. Real value is in originality and papers.',['rollex','rolax','rolx']],
-  ['Patek Philippe','patek','watch','Rarely mislisted, but it happens in estate lots.',['patek phillipe','patek philipe','patek philip']],
-  ['Heuer','heuer','chronograph','Pre-TAG vintage chronographs.',['hueur','heur','huer']],
-  ['Omega','omega','vintage','Speedmaster, Constellation, Seamaster.',['omgea','omega seamastr','omega constelation']],
-  ['Universal Genève','universal geneve','watch','Polerouter, Compax.',['universal geneva','universal genève']],
-  ['Broken watch lots','watch lot','not working','"Not working" and "parts" lots hide gold cases and good movements.',['watch parts lot','pocket watch lot','untested watches']]]],
- art:['Paintings & prints',[
-  ['Old Lyme art colony (CT)','lyme','painting','Connecticut impressionists turn up in local estates: Hassam, Metcalf, Wiggins, Chadwick, Ranger.',['old lyme painting','guy wiggins','willard metcalf']],
-  ['Hudson River School','hudson river','oil','19th-century landscapes, often "unsigned".',['hudson river school','hudson valley painting']],
-  ['WPA era','wpa','painting','1930s American scene and prints.',['wpa painting','1930s american painting']],
-  ['Vague "old painting" listings','oil painting','signed','"Signed illegibly" listings are the classic sleeper source.',['signed illegible painting','unsigned oil painting','old oil painting estate']],
-  ['Japanese woodblocks','woodblock','japanese','Hiroshige, Hokusai, Hasui. Many reprints; originals have specific seals.',['hiroshigi','hokusi','japanese wood block print']]]],
- design:['Design & furniture',[
-  ['Gustav Stickley','stickley','mission','Red decal or branded mark. L. & J.G. Stickley is good too.',['stickly','stickely','stickey']],
-  ['George Nakashima','nakashima','table','Free-edge walnut. Huge money; check for a client name under the top.',['nakashma','nakashimo','nakasima']],
-  ['Paul Evans','paul evans','brutalist','Sculpted metal furniture.',['paul evens']],
-  ['Eames / Herman Miller','eames','chair','Early fiberglass shells and rosewood lounge chairs.',['eams','eames chair','herman miler']],
-  ['Hans Wegner','wegner','chair','Danish chairs, often listed as "Danish modern".',['wagner chair','wenger chair','danish teak chair']]]],
- tools:['Tools & metrology',[
-  ['Stanley planes','stanley','plane','#1, #2 and Bed Rock planes sell for hundreds to thousands.',['stanly plane','stanely','bedrock plane']],
-  ['Starrett','starrett','machinist','Early tools and full sets.',['starret','starett','starrette']],
-  ['Brown & Sharpe','brown sharpe','machinist','Indicators, mics, height gages.',['brown and sharp','brown & sharp']],
-  ['Gerstner chests','gerstner','chest','Oak machinist chests.',['gerstener','gersner','gerstner chest']],
-  ['Jo blocks / gage blocks','gage block','set','Johansson and Pratt & Whitney sets.',['jo blocks','gauge block set','johansson blocks']],
-  ['Machinist estate lots','machinist','tool lot','Box lots from retired machinists.',['machinist tool lot','toolbox lot','tool chest lot']]]],
- asian:['Asian art',[
-  ['Chinese porcelain','chinese vase','marked','Most reign marks are later copies, but the rare real one is worth a fortune.',['chineese vase','chinese porcelin','qianlong']],
-  ['Jade carvings','jade','carving','Real nephrite/jadeite vs. glass and soapstone.',['jade carving','jadite']],
-  ['Japanese bronze','japanese bronze','meiji','Meiji-era bronzes and mixed-metal work.',['meji bronze','japanese brass vase']],
-  ['Cloisonné','cloisonne','vase','Chinese and Japanese enamel.',['cloisonee','closonne','cloisone']]]],
- bronze:['Bronzes',[
-  ['Vienna bronzes','vienna bronze','cold painted','Small cold-painted animals. Bergman foundry marks.',['bergman bronze','cold painted bronze']],
-  ['Barye / Mêne','barye','bronze','French animalier bronzes. Many later casts.',['bayre','barye bronze','mene bronze']],
-  ['Art Deco figures','chiparus','bronze','Chiparus and Preiss. Spelter copies are lighter and grey under the finish.',['chipparus','preiss bronze']]]]
-};
-const PLATS={
- ebayNew:['eBay new',q=>'https://www.ebay.com/sch/i.html?_nkw='+q+'&_sop=10'],
- ebayEnd:['eBay ending',q=>'https://www.ebay.com/sch/i.html?_nkw='+q+'&_sop=1&LH_Auction=1'],
- ebaySold:['eBay sold',q=>'https://www.ebay.com/sch/i.html?_nkw='+q+'&LH_Sold=1&LH_Complete=1',1],
- goodwill:['ShopGoodwill',q=>'https://shopgoodwill.com/categories/listing?st='+q],
- hibid:['HiBid',q=>'https://hibid.com/lots?q='+q],
- la:['LiveAuctioneers',q=>'https://www.liveauctioneers.com/search/?keyword='+q],
- fb:['Marketplace',q=>'https://www.facebook.com/marketplace/search/?query='+q],
- mercari:['Mercari',q=>'https://www.mercari.com/search/?keyword='+q],
- etsy:['Etsy',q=>'https://www.etsy.com/search?q='+q]
-};
-const TELLS=[
- ['Paintings vs. prints',['Use a loupe: a regular dot or rosette pattern means it\'s a printed reproduction.','Tilt it under a lamp: real brushwork catches the light unevenly. Some modern prints fake texture, so check the edges too.','Flip it: old canvas, hand-cut tacks, wooden stretcher keys, gallery or exhibition labels and old auction stickers are good signs.','Watch for new canvas in an old frame, and an old frame around a print.']],
- ['Silver',['"Sterling", "925", a lion (British) or "800/835" (European) mean solid silver. "EP", "EPNS", "Silverplate" and "Quadruple plate" mean plated.','Silver isn\'t magnetic. A magnet sticking means steel under plate.','Weigh solid silver: scrap value is your floor, so a heavy unmarked piece at a low price is low risk.']],
- ['Gold jewelry',['Stamps: 10K/14K/18K or 417/585/750. "GF", "GP", "HGE", "RGP" mean filled or plated.','Gold isn\'t magnetic. Clasps and springs may be steel, so test the body.','Maker marks (Tiffany & Co., Cartier, Georg Jensen) multiply value. Ask the seller for a clear clasp photo.']],
- ['Art glass',['Look at the bottom: a ground or polished pontil mark suggests hand-blown work.','Engraved or acid-etched signatures: Tiffany "L.C.T." with a number; Steuben fleur-de-lis acid stamp; "R. Lalique" before 1945.','A UV flashlight makes uranium glass glow green and shows repairs as dull patches.','Fake Tiffany signatures are common. Quality and iridescence matter more than the name.']],
- ['Pottery',['Rookwood flame marks carry a Roman numeral year below. Artist initials add value.','Hand-thrown pieces show throwing rings inside. Molded copies have seams.','Check rims and handles under UV: restorations glow differently from the original glaze.']],
- ['Chinese porcelain',['Six-character reign marks are usually later copies, sometimes centuries later.','Judge the foot rim, the clay, the wear and the painting quality, not the mark.','This category holds both the biggest sleepers and the most fakes. Always get an expert opinion before you sell.']],
- ['Watches',['The movement matters more than the dial. Ask for a photo of the inside of the caseback.','Serial and reference numbers between the lugs (Rolex) or inside the back date the watch.','Gold cases are stamped 14K/18K/0.585/0.750. "Gold filled" or "10K GF" is plated.','"Not running" lots are often worth it for gold cases alone.']],
- ['Bronzes',['Real bronze is heavy and warm brown or gold where worn. Spelter (zinc) is lighter and shows grey.','Foundry marks and cast-in signatures beat engraved ones.','Remington bronzes are almost always later casts or fakes.']],
- ['Furniture',['Hand-cut dovetails (uneven, few and wide) suggest before about 1860. Machine dovetails are uniform.','Circular saw marks on hidden boards mean after about 1830. Straight marks may be earlier.','Look for labels, decals and branded marks inside drawers and under tops (Stickley, Herman Miller, Knoll).']],
- ['Tools & metrology',['Your home turf: originality, boxes and complete sets drive price.','Stanley planes: type features (frog design, patent dates, logo) date them. Bed Rock and the smallest sizes bring the most.','Check for rust pitting on reference surfaces. A pitted surface plate or gage block set loses most of its value.']]
-];
+/* ================= state ================= */
+const DEFAULT_EXCL=['reprint','rp','replica','copy','facsimile','custom','digital','proxy','fake','novelty','not real','art card','fan art',
+ 'you pick','u pick','pick your','choose your','complete your set','you choose','empty box','box only','case only','manual only',
+ 'sleeves','toploader','sticker','poster','magnet','mystery','repack','break','spot','random','for parts','parts only','not working'];
+const defaults=()=>({
+  set:{demo:true,worker:'',key:'',gsaKey:'',discogs:'',interval:4,minDisc:40,minProfit:15,minComps:3,factor:.8,fee:13.25,shipOut:1.5,poolHrs:6,
+       usOnly:true,sleepers:true,excl:DEFAULT_EXCL.join(', '),sound:true,wake:true,
+       ai:{provider:'openrouter',key:'',model:'google/gemini-2.5-flash',autoJudge:false,cap:60}},
+  watches:[],hits:[],seen:{},pools:{},disc:{},calls:{},aiUse:{day:'',n:0},route:{},scans:0
+});
+let S;
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');S=Object.assign(defaults(),raw);S.set=Object.assign(defaults().set,raw.set||{});S.set.ai=Object.assign(defaults().set.ai,(raw.set||{}).ai||{})}
+catch(e){S=defaults()}
+S.route={}; // retry direct connections each visit
+if(!S.watches.length&&!localStorage.getItem(KEY)){ // first run: a few starter watches so the demo shows something
+  S.watches=[
+    {id:'w1',on:true,src:'ebay',name:'Pokémon base set holo',q:'pokemon base set holo',cat:'183454',typo:true},
+    {id:'w2',on:true,src:'reverb',name:'Made in Japan Strat',q:'fender stratocaster japan'},
+    {id:'w3',on:true,src:'gsa',name:'Fluke meters',q:'fluke',compQ:'fluke multimeter'},
+    {id:'w4',on:true,src:'discogs',name:'Blue Note originals',q:'blue note 1500 series'}];
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage is full. Clear old hits in Settings.')}};
+const today=()=>new Date().toISOString().slice(0,10);
 
-/* ---------------- typo generator ---------------- */
-function variants(word,known){
-  const w=word.toLowerCase();const out=new Set((known||[]).map(x=>x.toLowerCase()));
-  if(w.includes(' ')){out.delete(w);return [...out]}
-  const add=v=>{if(v&&v!==w&&v.length>=3)out.add(v)};
-  // drop a doubled letter, double a single consonant
-  for(let i=1;i<w.length;i++){if(w[i]===w[i-1])add(w.slice(0,i)+w.slice(i+1))}
-  // phonetic swaps
-  [['ph','f'],['f','ph'],['ck','k'],[/c(?!h)/,'k'],['k','c'],['y','i'],['i','y'],['ie','ei'],['ei','ie'],['ou','o'],['ee','ea'],['ey','y'],['s','z'],['qu','q'],['ue','eu'],['eu','ue'],['er','or'],['an','en'],['é','e'],['è','e']].forEach(([a,b])=>{if(a instanceof RegExp){const m=a.exec(w.slice(1));if(m)add(w[0]+w.slice(1).replace(a,b));return}const i=w.indexOf(a,1);if(i>0)add(w.slice(0,i)+b+w.slice(i+a.length))});
-  // drop an interior vowel
+/* ================= helpers ================= */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>v==null||isNaN(v)||v===''?'—':'$'+(Math.abs(v)>=100?Math.round(v).toLocaleString():(+v).toFixed(2).replace(/\.00$/,''));
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
+const splitList=s=>(s||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function ago(ms){const s=(Date.now()-ms)/1e3;return s<60?Math.max(1,Math.round(s))+'s':s<3600?Math.round(s/60)+'m':s<86400?Math.round(s/3600)+'h':Math.round(s/86400)+'d'}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+function bump(src){const d=today();const c=S.calls[src];if(!c||c.day!==d)S.calls[src]={day:d,n:0};S.calls[src].n++}
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+
+/* ================= title matching (from TRIPWIRE) ================= */
+const STOP=new Set(['the','a','an','and','of','for','with','in','on','to','card','cards','stamp','stamps','new','rare','vintage','nice','look','hot','mint','nm','used','unused',
+ 'free','shipping','ship','fast','see','pics','photos','photo','great','condition','sharp','beautiful','wow','l@@k','invest','investment','graded','mt','gem','excellent',
+ 'authentic','genuine','original','sale','listing','item','very','super','one','1','w','w/','excellent+','vg','good','working','tested','works']);
+function norm(t){return t.toLowerCase().replace(/\bscott\s*#?\s*(\d+[a-z]?)/g,' sc#$1').replace(/\bsc\.?\s*#?\s*(\d+[a-z]?)/g,' sc#$1').replace(/#\s+(\d)/g,'#$1').replace(/[^a-z0-9#.\s]/g,' ')}
+function grade(t){const m=t.toLowerCase().match(/\b(psa|bgs|beckett|sgc|cgc|hga|csg|pcgs|ngc|pmg|cbcs)\s*(?:gem\s*mint|gem\s*mt|mint|nm-?mt|ms|pr|pf)?\s*-?\s*(\d{1,2}(?:\.5)?)\b/);if(!m)return'raw';return(m[1]==='beckett'?'bgs':m[1])+m[2]}
+const isLot=t=>/\b(lot|collection|bulk|accumulation|bundle|set of)\b|\b\d+\s*(cards|stamps|pcs|pieces|coins|records|lps)\b/i.test(t);
+function tokens(t){const g=grade(t);let s=norm(t);if(g!=='raw')s=s.replace(/\b(psa|bgs|beckett|sgc|cgc|hga|csg|pcgs|ngc|pmg|cbcs)\b\s*\S*/g,' ');
+  return[...new Set(s.split(/\s+/).map(w=>w.replace(/^\.+|\.+$/g,'')).filter(w=>w&&w.length>1&&!STOP.has(w)))]}
+const anchors=tk=>tk.filter(w=>/^(18|19|20)\d\d$/.test(w)||/^#\d/.test(w)||/^sc#/.test(w));
+const wt=w=>/\d/.test(w)?2:1;
+function sim(a,b){const B=new Set(b);let i=0,sa=0,sb=0;for(const w of a){sa+=wt(w);if(B.has(w))i+=wt(w)}for(const w of b)sb+=wt(w);return sa+sb?2*i/(sa+sb):0}
+function phraseHit(title,list){const t=' '+title.toLowerCase().replace(/[^a-z0-9#\s]/g,' ').replace(/\s+/g,' ')+' ';return list.find(p=>p&&t.includes(' '+p+' '))}
+
+/* misspellings (from Classic) */
+function variants(word){
+  const w=word.toLowerCase(),out=new Set(),add=v=>{if(v&&v!==w&&v.length>=3)out.add(v)};
+  for(let i=1;i<w.length;i++)if(w[i]===w[i-1])add(w.slice(0,i)+w.slice(i+1));
+  [['ph','f'],['f','ph'],['ck','k'],['k','c'],['y','i'],['i','y'],['ie','ei'],['ei','ie'],['ou','o'],['ee','ea'],['s','z'],['er','or'],['an','en']].forEach(([a,b])=>{const i=w.indexOf(a,1);if(i>0)add(w.slice(0,i)+b+w.slice(i+a.length))});
   if(w.length>5)for(let i=2;i<w.length-1;i++)if('aeiou'.includes(w[i]))add(w.slice(0,i)+w.slice(i+1));
-  // swap adjacent letters in the back half (typos rarely hit the first letters)
   for(let i=Math.max(2,Math.floor(w.length/2)-1);i<w.length-1;i++)add(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2));
-  out.delete(w);return [...out].slice(0,9);
+  return[...out].slice(0,8);
 }
+const keyWord=q=>q.toLowerCase().split(/\s+/).filter(w=>/^[a-z]{5,}$/.test(w)&&!STOP.has(w)).sort((a,b)=>b.length-a.length)[0];
 
-/* ---------------- state ---------------- */
-let prefs=store.get('sh.prefs',{cats:['glass','pottery','silver','tools'],plats:['ebayNew','ebaySold','goodwill','hibid']});
-let finds=store.get('sh.finds',[]);
-const saveFinds=()=>{if(!store.set('sh.finds',finds))toast('Storage is full — remove photos or old finds');$('#findCount').textContent=finds.length};
-const qv=s=>encodeURIComponent(s);
-
-/* ---------------- tabs ---------------- */
-function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='finds')drawFinds();window.scrollTo(0,0);setHash(v)}
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
-
-/* ---------------- hunt ---------------- */
-function drawChips(){
-  $('#catChips').innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="chip${prefs.cats.includes(k)?' on':''}" data-cat="${k}">${esc(c[0])}</button>`).join('');
-  $('#platChips').innerHTML=Object.entries(PLATS).map(([k,p])=>`<button class="chip${prefs.plats.includes(k)?' on':''}" data-plat="${k}">${esc(p[0])}</button>`).join('');
+/* ================= network ================= */
+const relayBase=()=>S.set.worker.trim().replace(/\/+$/,'');
+const relayHeaders=()=>S.set.key?{'x-scan-key':S.set.key}:{};
+class HttpErr extends Error{constructor(m,s){super(m);this.status=s}}
+async function readErr(r){const j=await r.json().catch(()=>null);return(j&&(j.error?.message||j.error||j.message||(j.errors&&j.errors[0]?.message)))||('HTTP '+r.status)}
+async function viaRelay(url,src){
+  if(!S.set.worker)throw new Error(SRC[src]+" won't answer this page directly. Add your relay in Settings to reach it.");
+  const u=new URL(relayBase()+'/fetch');u.searchParams.set('u',url);bump('relay');
+  const r=await fetch(u,{headers:relayHeaders()});
+  if(r.status===404)throw new Error('Your relay is the older TRIPWIRE version. Paste the new worker.js over it to reach '+SRC[src]+'.');
+  if(!r.ok)throw new HttpErr(SRC[src]+': '+await readErr(r),r.status);
+  return r.json();
 }
-function toggle(arr,v){return arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]}
-$('#catChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;prefs.cats=toggle(prefs.cats,b.dataset.cat);store.set('sh.prefs',prefs);drawChips();drawMakers();drawDaily(true)};
-$('#platChips').onclick=e=>{const b=e.target.closest('[data-plat]');if(!b)return;prefs.plats=toggle(prefs.plats,b.dataset.plat);if(!prefs.plats.length)prefs.plats=['ebayNew'];store.set('sh.prefs',prefs);drawChips();drawMakers();drawDaily(true)};
-function links(q,only){const ks=only||prefs.plats;return ks.map(k=>{const p=PLATS[k];return `<a class="pl${p[2]?' sold':''}" href="${esc(p[1](qv(q)))}" target="_blank" rel="noopener">${esc(p[0])}</a>`}).join('')}
-function queriesFor(m){ // m: [name, word, hint, note, known]
-  const vs=variants(m[1],m[4]);
-  return vs.map(v=>v.includes(' ')?v:(m[2]&&!m[2].includes(v)?v+' '+m[2]:v));
-}
-const vrow=q=>`<div class="var"><div class="q">${esc(q)}</div><div class="plinks">${links(q)}</div></div>`;
-function drawMakers(){
-  const html=prefs.cats.filter(k=>CATS[k]).map(k=>{const c=CATS[k];return `<h2>${esc(c[0])}</h2>`+c[1].map((m,i)=>{
-    const qs=queriesFor(m);return `<div class="tagc"><div class="lot">Lot ${k.slice(0,2).toUpperCase()}-${String(i+1).padStart(2,'0')}</div><div class="ttl">${esc(m[0])}</div><div class="note">${esc(m[3])}</div>
-    <div class="vars">${qs.slice(0,3).map(vrow).join('')}</div>${qs.length>3?`<details class="more"><summary>${qs.length-3} more spellings</summary><div class="vars">${qs.slice(3).map(vrow).join('')}</div></details>`:''}
-    <div class="vars"><div class="var"><div class="q">Correct spelling <s>— for sold prices</s></div><div class="plinks">${links(m[1]+(m[2]&&!m[1].includes(' ')?' '+m[2]:''),['ebaySold','la'])}</div></div></div></div>`}).join('')}).join('');
-  $('#makers').innerHTML=html||'<div class="box small sans">Pick a category above.</div>';
-}
-
-/* daily ten: seeded by date so it stays put all day */
-function seeded(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
-function drawDaily(force){
-  const today=new Date().toISOString().slice(0,10);let d=store.get('sh.daily',null);
-  if(force||!d||d.date!==today||d.sig!==prefs.cats.join()+'|'+prefs.plats.join()){
-    const rnd=seeded(Date.now()%100000+today.split('-').join('')*1%997);const pool=[];
-    prefs.cats.forEach(k=>CATS[k]&&CATS[k][1].forEach(m=>queriesFor(m).slice(0,4).forEach(q=>pool.push([q,m[0]]))));
-    const picks=[];while(pool.length&&picks.length<10){const i=Math.floor(rnd()*pool.length);const [q,n]=pool.splice(i,1)[0];picks.push({q,n,p:prefs.plats[Math.floor(rnd()*prefs.plats.length)],done:false})}
-    d={date:today,sig:prefs.cats.join()+'|'+prefs.plats.join(),items:picks};store.set('sh.daily',d);
+async function getJSON(url,src){
+  bump(src);
+  if(S.route[src]!=='relay'){
+    let r;
+    try{r=await fetch(url,{headers:{Accept:src==='reverb'?'application/hal+json':'application/json'}})}
+    catch(e){S.route[src]='relay';return viaRelay(url,src)} // blocked by the browser (CORS) or offline
+    if(!r.ok)throw new HttpErr(SRC[src]+': '+await readErr(r),r.status);
+    S.route[src]='direct';return r.json();
   }
-  const done=d.items.filter(x=>x.done).length;
-  $('#dailyNote').textContent=d.items.length?`${done} of ${d.items.length} checked today. Takes about ten minutes.`:'Pick a category below.';
-  $('#daily').innerHTML=d.items.map((x,i)=>`<li class="${x.done?'done':''}"><input type="checkbox" data-d="${i}"${x.done?' checked':''} aria-label="Done"><div><a href="${esc(PLATS[x.p][1](qv(x.q)))}" target="_blank" rel="noopener" data-dl="${i}">${esc(x.q)}</a> <span class="small muted sans">on ${esc(PLATS[x.p][0])} · ${esc(x.n)}</span></div></li>`).join('');
+  return viaRelay(url,src);
 }
-$('#daily').addEventListener('click',e=>{const t=e.target;const i=t.dataset.d??t.dataset.dl;if(i==null)return;const d=store.get('sh.daily',null);if(!d)return;
-  d.items[+i].done=t.dataset.d!=null?t.checked:true;store.set('sh.daily',d);setTimeout(()=>drawDaily(false),t.dataset.dl!=null?300:0)});
-$('#reroll').onclick=()=>drawDaily(true);
-
-/* ---------------- appraise ---------------- */
-let pics=[];
-$('#pics').onchange=async e=>{const fs=[...e.target.files].slice(0,5-pics.length);for(const f of fs){try{pics.push(await shrink(f,1280,0.85))}catch(_){toast('Could not read one photo')}}e.target.value='';drawThumbs()};
-function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
-function drawThumbs(){$('#thumbs').innerHTML=pics.map((p,i)=>`<div><img src="${p}" alt="Photo ${i+1}"><button data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('');$('#dropZone').hidden=pics.length>=5}
-$('#thumbs').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){pics.splice(+b.dataset.rm,1);drawThumbs()}};
-$('#key').value=store.get('sh.key','');$('#model').value=store.get('sh.model','claude-sonnet-5-5');
-$('#key').onchange=e=>store.set('sh.key',e.target.value.trim());$('#model').onchange=e=>store.set('sh.model',e.target.value);
-
-const SYS=`You are a veteran antiques and fine-art appraiser who hunts "sleepers": items listed for far less than they're worth because the seller misidentified them. You are skeptical — most hopeful finds are ordinary, and fakes target famous names. Judge from construction, materials, wear and quality, not just signatures. Be specific about what you see in the photos.`;
-function userPrompt(){
-  return `Assess this listing as a possible sleeper.
-Title: ${$('#aTitle').value||'(none)'}
-Asking price / current bid: ${$('#aPrice').value?'$'+$('#aPrice').value:'(unknown)'}
-Venue: ${$('#aWhere').value}
-Seller's description: ${$('#aDesc').value||'(none)'}
-
-Reply with ONLY a JSON object, no other text:
-{"identity":"what it most likely is, one sentence",
- "candidates":[{"name":"maker/artist/type it could be","confidence":"low|medium|high","why":"visible evidence"}],
- "period":"likely date range","materials":"what it's made of",
- "sleeper_score":0-10 (10 = very likely worth many times the price),
- "value_if_right":{"low":number,"high":number}, "value_if_ordinary":{"low":number,"high":number},
- "red_flags":["signs it's a fake, reproduction, damaged or ordinary"],
- "check_next":["specific photos to request or tests to do before buying"],
- "comp_searches":["2-4 short search phrases for finding sold comparables"],
- "verdict":"Pass|Ask seller|Watch|Buy",
- "max_price":number (most you'd pay given the risk),
- "summary":"two plain sentences for a reseller"}`;
+async function ebaySearch(params){
+  if(!S.set.worker)throw new Error('eBay needs your relay. Add it in Settings.');
+  const u=new URL(relayBase()+'/search');Object.entries(params).forEach(([k,v])=>v!=null&&v!==''&&u.searchParams.set(k,v));
+  bump('ebay');
+  const r=await fetch(u,{headers:relayHeaders()});
+  if(!r.ok)throw new HttpErr('eBay: '+await readErr(r),r.status);
+  const j=await r.json();return(j.itemSummaries||[]).map(shapeEbay);
 }
-$('#aCopy').onclick=async()=>{const t=SYS+'\n\n'+userPrompt().replace('Reply with ONLY a JSON object, no other text:','Answer in plain language, covering:').replace(/\{"identity"[\s\S]*$/,'what it most likely is; makers it could be and the evidence; period and materials; a 0–10 sleeper score; value if it is what I hope vs. if it is ordinary; red flags; what to check or ask the seller next; search phrases for sold comparables; a verdict (Pass / Ask seller / Watch / Buy) and the most you would pay.')+(pics.length?'\n\nI\'m attaching '+pics.length+' photo(s) of the listing.':'');
-  try{await navigator.clipboard.writeText(t);toast('Prompt copied — paste it in the Claude app with the photos')}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('Prompt copied')}};
 
-let lastApp=null;
-$('#aGo').onclick=async()=>{
-  const key=($('#key').value||'').trim();
-  if(!key){toast('Add your API key under AI settings, or use Copy prompt');$('#key').scrollIntoView({behavior:'smooth',block:'center'});return}
-  if(!pics.length&&!$('#aTitle').value&&!$('#aDesc').value){toast('Add photos or listing text first');return}
-  store.set('sh.key',key);
-  $('#aGo').disabled=true;$('#aOut').innerHTML='<div class="box sans small"><span class="spin"></span> Examining the photos…</div>';
-  const content=pics.map(p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p.split(',')[1]}}));content.push({type:'text',text:userPrompt()});
+/* ================= item shapes ================= */
+const big=u=>u?u.replace(/s-l\d+\./,'s-l800.'):'';
+function shapeEbay(it){
+  const price=+(it.price?.value??NaN),so=it.shippingOptions&&it.shippingOptions[0],ship=so&&so.shippingCost?+so.shippingCost.value:null;
+  return{src:'ebay',id:'e'+it.itemId,title:it.title||'',price,ship,total:price+(ship||0),img:big(it.image?.imageUrl||it.thumbnailImages?.[0]?.imageUrl||''),
+    url:it.itemWebUrl||'',created:it.itemCreationDate||null,seller:it.seller?.username||'',fbScore:it.seller?.feedbackScore??null,fbPct:it.seller?.feedbackPercentage??null,
+    cond:it.condition||'',offer:(it.buyingOptions||[]).includes('BEST_OFFER')};
+}
+function shapeReverb(l){
+  const price=parseFloat(l.price?.amount??l.buyer_price?.amount??NaN);
+  const ph=(l.photos&&l.photos[0]&&l.photos[0]._links)||{};
+  return{src:'reverb',id:'r'+l.id,title:l.title||[l.make,l.model,l.year].filter(Boolean).join(' '),price,ship:null,total:price,
+    img:ph.large_crop?.href||ph.small_crop?.href||ph.full?.href||l._links?.photo?.href||'',url:l._links?.web?.href||('https://reverb.com/item/'+l.id),
+    created:l.published_at||l.created_at||null,seller:l.shop_name||'',fbScore:null,fbPct:null,cond:l.condition?.display_name||'',offer:!!l.offers_enabled};
+}
+function gsaDate(s){if(!s)return null;const d=Date.parse(s);if(!isNaN(d))return d;const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d{1,2})?:?(\d{2})?\s*(AM|PM)?/i);
+  if(!m)return null;let h=+(m[4]||0);if(m[6]&&/pm/i.test(m[6])&&h<12)h+=12;if(m[6]&&/am/i.test(m[6])&&h===12)h=0;return new Date(+m[3],+m[1]-1,+m[2],h,+(m[5]||0)).getTime()}
+function shapeGsa(a){
+  const bid=parseFloat(String(a.HighBidAmount??'0').replace(/[^0-9.]/g,''))||0;
+  return{src:'gsa',id:'g'+a.SaleNo+'-'+a.LotNo,title:(a.ItemName||'').trim(),desc:(a.LotDescript||'').trim(),price:bid,ship:null,total:bid,img:a.ImageURL||'',url:a.ItemDescURL||'https://gsaauctions.gov',
+    created:gsaDate(a.AucStartDt),ends:gsaDate(a.AucEndDt),bidders:+a.BiddersCount||0,where:[a.PropertyCity,a.PropertyState].filter(Boolean).join(', '),seller:a.AgencyName||'',fbScore:null,fbPct:null,cond:'',offer:false};
+}
+
+/* ================= demo data ================= */
+const DEMO_WORDS=['nice','rare','estate find','grandpa\'s','clean','L@@K','old','original','works','as is','collection piece','great shape'];
+function rng(seed){let s=seed||1;return()=>((s=Math.imul(s^s>>>15,2246822507)^Math.imul(s^s>>>13,3266489909),(s^=s>>>16)>>>0)/4294967296)}
+function demoPool(q,src){
+  const r=rng(hash(src+q)),base=25+Math.round(r()*330),out=[];
+  for(let i=0;i<36;i++){const p=base*(0.72+r()*0.6);out.push({id:'dp'+i,t:q+' '+DEMO_WORDS[i%DEMO_WORDS.length],p:+p.toFixed(2)})}
+  return{base,items:out};
+}
+function demoFresh(w){
+  const n=S.scans,r=rng(hash(w.id+n)),pool=demoPool(w.q,w.src),items=[];
+  const k=1+Math.floor(r()*3);
+  for(let i=0;i<k;i++){
+    const deal=r()<0.55,price=+(pool.base*(deal?0.32+r()*0.2:0.85+r()*0.4)).toFixed(2);
+    const word=DEMO_WORDS[Math.floor(r()*DEMO_WORDS.length)];
+    const it={src:w.src,id:'d'+w.id+'-'+n+'-'+i,title:(r()<0.3?w.q.toLowerCase():w.q.replace(/\b\w/g,c=>c.toUpperCase()))+' '+word,price,ship:r()<0.5?0:4.95,
+      img:'',url:searchUrl(w.src,w.q),created:new Date().toISOString(),seller:'demo_seller',fbScore:Math.floor(r()*300),fbPct:97+r()*3,cond:'Used',offer:r()<0.4,demo:true};
+    it.total=it.price+(it.ship||0);
+    if(w.src==='gsa'){it.bidders=Math.floor(r()*4);it.ends=Date.now()+(2+r()*60)*3600e3;it.where='Groton, CT';it.ship=null;it.total=it.price}
+    items.push(it);
+  }
+  return items;
+}
+function searchUrl(src,q){
+  const e=encodeURIComponent(q);
+  return src==='reverb'?'https://reverb.com/marketplace?query='+e:src==='discogs'?'https://www.discogs.com/search/?type=release&q='+e:src==='gsa'?'https://gsaauctions.gov/auctions/auctions-list?searchText='+e:'https://www.ebay.com/sch/i.html?_sop=10&_nkw='+e;
+}
+const soldUrl=t=>'https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(tokens(t).slice(0,8).join(' '));
+
+/* ================= comparables ================= */
+function ebayFilter(w,withPrice){const f=['buyingOptions:{FIXED_PRICE|BEST_OFFER}','priceCurrency:USD'];if(withPrice&&(w.min||w.max))f.push(`price:[${w.min||0}..${w.max||''}]`);if(S.set.usOnly)f.push('itemLocationCountry:US');return f.join(',')}
+function excluded(title,w){
+  const bad=phraseHit(title,splitList(S.set.excl).concat(splitList(w.skip)));if(bad)return bad;
+  const must=splitList(w.must);if(must.length&&!must.every(m=>title.toLowerCase().includes(m)))return'missing must-include';return null;
+}
+async function poolFor(key,q,src,w,force){
+  const p=S.pools[key];if(!force&&p&&Date.now()-p.ts<S.set.poolHrs*3600e3)return p.items;
+  let items;
+  if(S.set.demo)items=demoPool(q,src).items;
+  else if(src==='reverb'){
+    const j=await getJSON('https://api.reverb.com/api/listings?per_page=50&query='+encodeURIComponent(q),'reverb');
+    items=(j.listings||[]).map(shapeReverb).filter(i=>!isNaN(i.total)&&!excluded(i.title,w||{})).map(i=>({id:i.id,t:i.title,p:+i.total.toFixed(2)}));
+  }else{
+    const raw=await ebaySearch({q,limit:150,filter:ebayFilter(w||{},false),category_ids:w&&w.src==='ebay'?w.cat:''});
+    items=raw.filter(i=>!isNaN(i.total)&&!excluded(i.title,w||{})).map(i=>({id:i.id,t:i.title,p:+i.total.toFixed(2)}));
+  }
+  S.pools[key]={ts:Date.now(),items};return items;
+}
+function value(title,pool,id,manual){
+  if(manual)return{est:+manual,n:0,comps:[],manual:true};
+  const tk=tokens(title),anc=anchors(tk),g=grade(title),lot=isLot(title),scored=[];
+  for(const c of pool){
+    if(c.id===id||grade(c.t)!==g||isLot(c.t)!==lot)continue;
+    const ct=tokens(c.t);if(anc.some(a=>!ct.includes(a)))continue;
+    const s=sim(tk,ct);if(s>=.45)scored.push({...c,s});
+  }
+  scored.sort((a,b)=>b.s-a.s);const top=scored.slice(0,15);
+  if(top.length<S.set.minComps)return{est:null,n:top.length,comps:top};
+  const ps=top.map(c=>c.p).sort((a,b)=>a-b),med=median(ps),q1=ps[Math.floor(ps.length*.25)],q3=ps[Math.floor(ps.length*.75)];
+  return{est:med*S.set.factor,ask:med,n:top.length,spread:med?(q3-q1)/med:0,comps:top};
+}
+function signals(it,w){
+  const t=it.title.toLowerCase(),out=[];
+  if(/\b(grandpa|grandfather|grandma|estate|attic|basement|barn|storage unit|found|inherited|old collection|unsearched|no idea|don'?t know|not sure|as is|untested)\b/.test(t))out.push(['Estate or unsure seller','good']);
+  if(it.fbScore!=null&&it.fbScore<25)out.push(['New seller · '+it.fbScore+' feedback','good']);
+  if(it.title&&(it.title===it.title.toLowerCase()||it.title.length<28))out.push(['Sloppy title','good']);
+  if(it.fix)out.push(['Misspelled "'+it.fix[0]+'"','good']);
+  if(it.offer)out.push(['Takes offers','good']);
+  if(it.src==='gsa'){if(it.bidders<=1)out.push([it.bidders?'1 bidder':'No bids yet','good']);if(it.ends&&it.ends-Date.now()<36e5*24&&it.ends>Date.now())out.push(['Ends in '+ago(Date.now()*2-it.ends).replace(/^/,''),'warn'])}
+  if(it.src==='gsa')out.push(['Pick-up: '+(it.where||'see lot'),'']);
+  if(it.ship==null&&it.src!=='gsa')out.push(['Shipping not shown','warn']);
+  if(it.fbPct!=null&&+it.fbPct<97)out.push(['Seller '+(+it.fbPct).toFixed(1)+'%','warn']);
+  return out;
+}
+
+/* ================= scanners ================= */
+function isFresh(it,first){return !first||!it.created||Date.now()-Date.parse(it.created)<6*3600e3}
+async function judgeIfOn(h){if(S.set.ai.autoJudge&&S.set.ai.key&&h.comps&&h.comps.length>=3&&h.kind==='deal'){try{await compJudge(h,true)}catch(e){h.aiErr=e.message}}}
+async function consider(it,w,poolKey,poolQ,poolSrc,seen,first){
+  if(seen.has(it.id))return null;seen.add(it.id);
+  if(it.src!=='gsa'&&!isFresh(it,first))return null;
+  if(isNaN(it.total)||excluded(it.title,w))return null;
+  if(it.src==='gsa'&&it.ends&&it.ends<Date.now())return null;
+  const manual=w.val;let v={est:null,n:0,comps:[]};
+  if(manual)v=value('',[],'',manual);
+  else if(poolQ){const pool=await poolFor(poolKey,poolQ,poolSrc,w);
+    const ttl=it.fix?it.title.replace(new RegExp(it.fix[0],'ig'),it.fix[1]):it.title;
+    v=value(it.src==='gsa'?(poolQ+' '+ttl):ttl,pool,it.id)}
+  const sig=signals(it,w);let hit=null;
+  if(v.est){const disc=1-it.total/v.est,profit=v.est*(1-S.set.fee/100)-it.total-S.set.shipOut;
+    if(disc*100>=S.set.minDisc&&profit>=S.set.minProfit)hit={kind:'deal',disc,profit}}
+  else if(S.set.sleepers&&sig.filter(s=>s[1]==='good').length>=2)hit={kind:'sleeper'};
+  if(!hit||S.hits.some(h=>h.id===it.id))return null;
+  const h={...it,...hit,est:v.est,ask:v.ask,n:v.n,spread:v.spread,manual:!!v.manual,comps:(v.comps||[]).slice(0,15).map(c=>({t:c.t,p:c.p})),sig,watch:w.name||w.q,wid:w.id,found:Date.now(),status:'new',ai:{}};
+  await judgeIfOn(h);
+  return h;
+}
+async function scanListing(w){
+  const seen=new Set(S.seen[w.id]||[]),first=!w.primed,out=[];
+  let fresh=[];
+  if(S.set.demo)fresh=demoFresh(w);
+  else if(w.src==='ebay'){
+    fresh=await ebaySearch({q:w.q,category_ids:w.cat,sort:'newlyListed',limit:50,filter:ebayFilter(w,true)});
+    const kw=w.typo&&keyWord(w.q);
+    if(kw){const vs=variants(kw);if(vs.length){const bad=vs[S.scans%vs.length];
+      const tq=w.q.toLowerCase().replace(kw,bad);
+      try{(await ebaySearch({q:tq,category_ids:w.cat,sort:'newlyListed',limit:25,filter:ebayFilter(w,true)})).forEach(i=>{if(i.title.toLowerCase().includes(bad)){i.fix=[bad,kw];fresh.push(i)}})}catch(e){}}}
+  }else if(w.src==='reverb'){
+    const j=await getJSON('https://api.reverb.com/api/listings?per_page=40&sort=published_at%7Cdesc&query='+encodeURIComponent(w.q)+(w.min?'&price_min='+w.min:'')+(w.max?'&price_max='+w.max:''),'reverb');
+    fresh=(j.listings||[]).map(shapeReverb);
+  }else if(w.src==='gsa'){
+    const words=w.q.toLowerCase().split(/\s+/).filter(Boolean);
+    fresh=(await gsaAll()).filter(i=>{const t=(i.title+' '+i.desc).toLowerCase();return words.every(x=>t.includes(x))&&(!w.max||i.total<=+w.max)&&(!w.min||i.total>=+w.min)});
+  }
+  const poolQ=w.src==='gsa'?(w.compQ||(S.set.demo?w.q:'')):w.q, poolSrc=w.src==='reverb'?'reverb':'ebay';
+  for(const it of fresh){
+    try{const h=await consider(it,w,w.id,poolQ,poolSrc,seen,first);if(h)out.push(h)}
+    catch(e){if(w.src==='gsa'&&/relay|eBay/.test(e.message)){/* no eBay pricing: fall back to sleeper signals */const h=await consider(it,w,w.id,'',poolSrc,new Set(),false).catch(()=>null);if(h)out.push(h)}else throw e}
+  }
+  w.lastN=fresh.length;S.seen[w.id]=[...seen].slice(-3000);return out;
+}
+let gsaCache=null;
+async function gsaAll(){
+  if(gsaCache&&Date.now()-gsaCache.ts<5*60e3)return gsaCache.items;
+  const j=await getJSON('https://api.gsa.gov/assets/gsaauctions/v2/auctions?format=JSON&api_key='+encodeURIComponent(S.set.gsaKey||'DEMO_KEY'),'gsa');
+  const arr=Array.isArray(j)?j:(j.Results||j.results||j.data||Object.values(j).find(Array.isArray)||[]);
+  gsaCache={ts:Date.now(),items:arr.map(shapeGsa)};return gsaCache.items;
+}
+/* Discogs: the cheapest copy for sale right now vs Discogs' own suggested price */
+async function scanDiscogs(w){
+  const tok=S.set.discogs,out=[];
+  let rel=S.disc[w.id];
+  if(S.set.demo){
+    const r=rng(hash(w.id+S.scans));const base=40+Math.round(r()*160),low=+(base*(r()<.5?.38:.9)).toFixed(2);
+    const id='dd'+w.id+S.scans;const it={src:'discogs',id,title:w.q.replace(/\b\w/g,c=>c.toUpperCase())+' (original pressing)',price:low,total:low,ship:null,img:'',url:searchUrl('discogs',w.q),seller:'',cond:'',offer:false,demo:true,forSale:2+Math.floor(r()*9),ref:base};
+    return discogsHit(it,w);
+  }
+  if(!tok)throw new Error('Discogs needs your free token in Settings.');
+  if(!rel||Date.now()-rel.ts>7*86400e3){
+    const j=await getJSON('https://api.discogs.com/database/search?type=release&per_page=8&q='+encodeURIComponent(w.q)+'&token='+encodeURIComponent(tok),'discogs');
+    rel={ts:Date.now(),list:(j.results||[]).map(x=>({id:x.id,t:x.title,img:x.cover_image||x.thumb||'',year:x.year||''})),ref:{}};S.disc[w.id]=rel;
+  }
+  let refs=0;
+  for(const x of rel.list){
+    const st=await getJSON('https://api.discogs.com/marketplace/stats/'+x.id+'?curr_abbr=USD&token='+encodeURIComponent(tok),'discogs');
+    const low=st.lowest_price&&+st.lowest_price.value;if(!low||st.blocked_from_sale)continue;
+    let ref=w.val?+w.val:null;
+    if(!ref){const c=rel.ref[x.id];
+      if(c&&Date.now()-c.ts<86400e3)ref=c.v;
+      else{try{const ps=await getJSON('https://api.discogs.com/marketplace/price_suggestions/'+x.id+'?token='+encodeURIComponent(tok),'discogs');
+        const g=ps['Very Good (VG)']||ps['Very Good Plus (VG+)'];ref=g?+g.value:null}catch(e){ref=null}
+        rel.ref[x.id]={ts:Date.now(),v:ref}}}
+    if(ref)refs++;
+    const it={src:'discogs',id:'c'+x.id+'@'+low,title:x.t+(x.year?' ('+x.year+')':''),price:low,total:low,ship:null,img:x.img,url:'https://www.discogs.com/sell/release/'+x.id+'?sort=price%2Casc',seller:'',cond:'',offer:false,forSale:st.num_for_sale,ref};
+    const h=discogsHit(it,w);out.push(...h);
+    await sleep(1100); // stay under Discogs' 60 calls a minute
+  }
+  if(rel.list.length&&!refs)throw new Error('Discogs gave no suggested prices. Fill in your Discogs seller settings, or set "Your value" on this watch.');
+  return out;
+}
+function discogsHit(it,w){
+  const seen=new Set(S.seen[w.id]||[]);if(seen.has(it.id)||S.hits.some(h=>h.id===it.id))return[];seen.add(it.id);S.seen[w.id]=[...seen].slice(-3000);
+  if(!it.ref)return[];
+  const disc=1-it.total/it.ref,profit=it.ref*(1-S.set.fee/100)-it.total-S.set.shipOut-4;
+  if(disc*100<S.set.minDisc||profit<S.set.minProfit)return[];
+  const sig=[['Cheapest of '+it.forSale+' for sale',''],['Condition unknown: check the listing','warn']];
+  return[{...it,kind:'deal',disc,profit,est:it.ref,ask:it.ref,n:0,refLabel:'Discogs suggested price (VG)',comps:[],sig,watch:w.name||w.q,wid:w.id,found:Date.now(),status:'new',ai:{}}];
+}
+
+let armed=false,timer=null,scanning=false,wakeLock=null,lastScan=null,feedFilter='new',srcFilter='all';
+async function scanAll(manual){
+  if(scanning)return;scanning=true;let found=0,errs=[];S.scans++;
+  setStatus('scanning…',true);
   try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:$('#model').value,max_tokens:1800,system:SYS,messages:[{role:'user',content}]})});
-    const j=await r.json();
-    if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
-    const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
-    const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('The AI didn\'t return a readable appraisal. Try again.');
-    lastApp=JSON.parse(m[0]);drawApp(lastApp);
-  }catch(e){$('#aOut').innerHTML=`<div class="warn">Appraisal failed: ${esc(e.message)}${/401|invalid x-api-key|authentication/i.test(e.message)?' — check the API key.':''}</div>`}
-  $('#aGo').disabled=false;
+    for(const w of S.watches.filter(w=>w.on)){
+      setStatus('checking '+(w.name||w.q)+'…',true);
+      try{
+        const hits=w.src==='discogs'?await scanDiscogs(w):await scanListing(w);
+        w.primed=true;w.last=Date.now();
+        for(const h of hits){S.hits.unshift(h);found++;if(!h.fade)alertHit(h)}
+      }catch(e){errs.push((w.name||w.q)+': '+e.message);w.err=e.message}
+    }
+  }finally{
+    scanning=false;lastScan=Date.now();
+    if(S.hits.length>500)S.hits=S.hits.filter((h,i)=>i<350||h.status==='saved');
+    save();renderFeed();renderWatches();setStatus();
+    if(errs.length)toast(errs[0]);else if(found)toast(found+' new hit'+(found>1?'s':''));else if(manual)toast('Nothing new under value this pass');
+  }
+}
+
+/* ================= AI ================= */
+const MODELS={openrouter:['google/gemini-2.5-flash','google/gemini-2.5-pro','openai/gpt-4.1-mini','anthropic/claude-sonnet-4.5','meta-llama/llama-4-maverick'],anthropic:['claude-sonnet-5-5','claude-haiku-5-5']};
+function aiReady(){if(!S.set.ai.key){toast('Add an AI key in Settings to use this');go('set');setTimeout(()=>$('sAiKey').focus(),300);return false}return true}
+async function askAI(system,text,images=[],maxTok=1100){
+  const a=S.set.ai,d=today();if(S.aiUse.day!==d)S.aiUse={day:d,n:0};
+  if(S.aiUse.n>=(+a.cap||60))throw new Error('Daily AI limit reached ('+a.cap+'). Raise it in Settings.');
+  S.aiUse.n++;save();
+  let r,txt='';
+  if(a.provider==='anthropic'){
+    const content=images.map(u=>u.startsWith('data:')?{type:'image',source:{type:'base64',media_type:'image/jpeg',data:u.split(',')[1]}}:{type:'image',source:{type:'url',url:u}});
+    content.push({type:'text',text});
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':a.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:a.model||'claude-sonnet-5-5',max_tokens:maxTok,system,messages:[{role:'user',content}]})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||'AI error '+r.status);
+    txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  }else{
+    const content=[{type:'text',text}].concat(images.map(u=>({type:'image_url',image_url:{url:u}})));
+    r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+a.key,'HTTP-Referer':location.origin,'X-Title':'Sleeper Hunter'},
+      body:JSON.stringify({model:a.model||'google/gemini-2.5-flash',max_tokens:maxTok,messages:[{role:'system',content:system},{role:'user',content}]})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error((j.error&&(j.error.message||j.error))||'AI error '+r.status);
+    txt=j.choices?.[0]?.message?.content||'';if(Array.isArray(txt))txt=txt.map(x=>x.text||'').join('');
+  }
+  const m=String(txt).match(/\{[\s\S]*\}/);if(!m)throw new Error("The AI's answer couldn't be read. Try again.");
+  try{return JSON.parse(m[0])}catch(e){throw new Error("The AI's answer couldn't be read. Try again.")}
+}
+const SIGHT_SYS=`You are a sharp-eyed reseller and appraiser who hunts "sleepers": listings where the seller doesn't know what they have. Your job is to judge the PHOTO independently of the TITLE. Sellers often describe the wrong item, miss a maker's mark, a rare variant, a valuable accessory in the background, or underrate condition. Be skeptical: most listings are exactly what they say, and fakes copy famous names. Only claim hidden value when you can point to something visible.`;
+async function secondSight({title,price,src,est,desc,images}){
+  return askAI(SIGHT_SYS,`Listing on ${src}.
+Title: ${title||'(none)'}
+${desc?'Seller description: '+desc.slice(0,1500)+'\n':''}Price or bid: ${price?'$'+price:'unknown'}
+${est?'Typical value of what the title says: about $'+Math.round(est)+'\n':''}${images.length?'Photos attached.':'No photo available: judge from the words only and say so.'}
+
+Compare what the photos actually show against the title. Reply with ONLY this JSON:
+{"seen":"what the photo really shows, one sentence",
+ "match":"same|more valuable than the title says|less valuable than the title says|can't tell",
+ "clues":["specific visible details that raise value: marks, variants, extras, condition"],
+ "risks":["signs of fakes, damage, missing parts, or reasons it's ordinary"],
+ "value_low":number,"value_high":number,
+ "max_price":number,
+ "verdict":"Buy|Watch|Ask seller|Pass",
+ "ask_seller":"one question to send the seller, or empty",
+ "line":"one plain sentence for a reseller"}`,images,900);
+}
+async function compJudge(h,silent){
+  const list=h.comps.map((c,i)=>`${i+1}. $${c.p} — ${c.t}`).join('\n');
+  const j=await askAI('You check price comparables for a reseller. A comparable only counts if it is the same item: same model/variant/year/edition/grade, same quantity, and not a reproduction, part, accessory or lot. Be strict.',
+    `Item for sale: "${h.title}"\n\nComparables:\n${list}\n\nWhich comparables are truly the same item? Reply with ONLY JSON: {"keep":[numbers],"note":"one short sentence on what you threw out and why"}`,[],400);
+  const keep=(j.keep||[]).map(n=>+n-1).filter(i=>i>=0&&i<h.comps.length);
+  h.comps.forEach((c,i)=>c.cut=!keep.includes(i));
+  h.ai.judge={note:j.note||'',kept:keep.length,of:h.comps.length};
+  if(keep.length>=2){
+    const med=median(keep.map(i=>h.comps[i].p));h.ask=med;h.est=med*S.set.factor;
+    h.disc=1-h.total/h.est;h.profit=h.est*(1-S.set.fee/100)-h.total-S.set.shipOut;
+    h.fade=h.disc*100<S.set.minDisc||h.profit<S.set.minProfit;
+  }else{h.fade=true;h.ai.judge.note=(j.note?j.note+' ':'')+'Too few true matches to trust the value.'}
+  if(h.fade&&silent)h.status='passed';
+  return h;
+}
+async function lotBreak({title,desc,price,images}){
+  const j=await askAI('You are an expert reseller who buys lots and bundles and sells the pieces separately on eBay. You know which pieces in a box are worth listing alone and which are filler.',
+    `Lot: ${title||'(none)'}\n${desc?'Description: '+desc.slice(0,2000)+'\n':''}Price: ${price?'$'+price:'unknown'}\n${images.length?'Photos attached.':''}
+
+List the pieces worth selling on their own (most valuable first, at most 8), then everything else as one "filler" line. Reply with ONLY JSON:
+{"items":[{"name":"short name","query":"tight eBay search to price it","qty":number,"each_low":number,"each_high":number}],
+ "filler_value":number,"note":"one sentence: is breaking this lot worth it"}`,images,1000);
+  const items=(j.items||[]).slice(0,8);
+  const canComp=!S.set.demo&&S.set.worker;
+  for(const it of items){
+    it.mid=((+it.each_low||0)+(+it.each_high||0))/2;it.how='AI guess';
+    if(canComp&&it.query){try{const pool=await poolFor('lot:'+it.query,it.query,'ebay',{});const ps=pool.map(c=>c.p);
+      if(ps.length>=4){it.mid=median(ps)*S.set.factor;it.how=ps.length+' eBay asks'}}catch(e){}}
+  }
+  const total=items.reduce((s,i)=>s+i.mid*(+i.qty||1),0)+(+j.filler_value||0);
+  return{items,filler:+j.filler_value||0,total,note:j.note||''};
+}
+function sightHTML(s){
+  const v=String(s.verdict||'').toLowerCase();
+  const L=a=>(Array.isArray(a)?a:[]).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
+  return`<div class="aip"><h4>Second Sight<span class="verdict ${v==='buy'?'buy':v==='pass'?'pass':''}">${esc(s.verdict||'—')}</span></h4>
+   <p><b>${esc(s.line||'')}</b></p><p class="muted">${esc(s.seen||'')}${s.match?' · <b>'+esc(s.match)+'</b>':''}</p>
+   <p>Worth about <b>${money(s.value_low)}–${money(s.value_high)}</b> · pay up to <b>${money(s.max_price)}</b></p>
+   ${L(s.clues)?`<ul>${L(s.clues)}</ul>`:''}${L(s.risks)?`<p class="muted" style="margin-top:8px">Watch out for</p><ul>${L(s.risks)}</ul>`:''}
+   ${s.ask_seller?`<p class="muted" style="margin-top:8px">Question for the seller: “${esc(s.ask_seller)}”</p>`:''}
+   <p class="hint">AI can be confidently wrong. Check sold prices before you buy.</p></div>`;
+}
+function lotHTML(L,price){
+  const gain=price?L.total*(1-S.set.fee/100)-price:null;
+  return`<div class="aip"><h4>Break the lot</h4><p>${esc(L.note)}</p>
+   <table>${L.items.map(i=>`<tr><td>${esc(i.name)}${i.qty>1?' ×'+i.qty:''}<br><span class="faint small">${esc(i.how)}</span></td><td>${money(i.mid*(+i.qty||1))}</td></tr>`).join('')}
+   ${L.filler?`<tr><td>Everything else</td><td>${money(L.filler)}</td></tr>`:''}
+   <tr class="tot"><td>Sold apart</td><td>${money(L.total)}</td></tr>${gain!=null?`<tr class="tot"><td>After fees, minus the price</td><td style="color:${gain>=0?'var(--sig)':'var(--hot)'}">${gain>=0?'+':''}${money(gain)}</td></tr>`:''}</table>
+   <p class="hint">${S.set.worker&&!S.set.demo?'Pieces with eBay asks were priced from live listings. The rest are AI guesses.':'Connect the eBay relay to price each piece from live listings instead of AI guesses.'}</p></div>`;
+}
+
+/* ================= alerts ================= */
+let actx=null;
+function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();[0,.16].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=i?1318:988;
+  g.gain.setValueAtTime(.0001,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.22,actx.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.18);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.2)})}catch(e){}}
+function alertHit(h){
+  if(S.set.sound){beep();navigator.vibrate&&navigator.vibrate([90,50,90])}
+  if('Notification' in window&&Notification.permission==='granted'){try{
+    const body=h.kind==='deal'?`${money(h.total)} vs ~${money(h.est)} (${Math.round(h.disc*100)}% under) · ${SRC[h.src]}`:`Sleeper · ${money(h.total)} · ${SRC[h.src]}`;
+    const n=new Notification(h.title.slice(0,90),{body,tag:h.id,icon:h.img||undefined});n.onclick=()=>{window.focus();window.open(h.url,'_blank')}}catch(e){}}
+}
+async function setArmed(on){
+  armed=on;clearInterval(timer);
+  $('arm').classList.toggle('on',on);$('arm').setAttribute('aria-pressed',on);$('armTxt').textContent=on?'Armed':'Arm';
+  if(on){
+    if(!S.watches.some(w=>w.on)){toast('Add a watch first');return setArmed(false)}
+    timer=setInterval(scanAll,Math.max(1,+S.set.interval||4)*60e3);scanAll();
+    if(S.set.wake&&navigator.wakeLock)try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
+  }else if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
+  setStatus();
+}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&armed&&S.set.wake&&navigator.wakeLock&&(!wakeLock||wakeLock.released))try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}});
+function setStatus(txt,busy){
+  const base=txt||(armed?'armed · every '+S.set.interval+' min':'idle')+(lastScan?' · checked '+ago(lastScan)+' ago':'');
+  $('status').innerHTML=`<span class="dot ${busy?'busy':armed?'live':''}"></span>${esc(base)}`;
+}
+setInterval(()=>{if(!scanning)setStatus()},15e3);
+
+/* ================= render: radar ================= */
+function phHTML(h,cls){const ch=((h.title||'').match(/[a-z0-9]/i)||['?'])[0].toUpperCase();return h.img?`<img class="${cls}" loading="lazy" src="${esc(h.img)}" alt="" onerror="this.outerHTML='<div class=&quot;${cls} ph-gen&quot;>${ch}</div>'">`:`<div class="${cls} ph-gen">${ch}</div>`}
+function ruler(h){
+  const ps=(h.comps||[]).filter(c=>!c.cut).map(c=>c.p);
+  if(ps.length<2||!h.ask)return'';
+  let lo=Math.min(h.total,...ps),hi=Math.max(...ps);const pad=(hi-lo)*.06||1;lo=Math.max(0,lo-pad);hi+=pad;
+  const pos=v=>Math.min(100,Math.max(0,(v-lo)/(hi-lo)*100)).toFixed(2)+'%';
+  return`<div class="ruler" aria-label="Price compared with ${ps.length} similar listings">
+   <div class="rl-track"></div>${ps.map(p=>`<i class="rl-tick" style="left:${pos(p)}"></i>`).join('')}
+   <i class="rl-med" style="left:${pos(h.ask)}" data-l="typical ${money(h.ask)}"></i><i class="rl-you" style="left:${pos(h.total)}"></i>
+   <span class="rl-lab l">${money(lo)}</span><span class="rl-lab r">${money(hi)}</span></div>`;
+}
+const I={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+function hitHTML(h){
+  const deal=h.kind==='deal';
+  const off=deal?`<span class="off">−${Math.round(h.disc*100)}%</span>`:`<span class="off sl">Sleeper</span>`;
+  const shipTxt=h.src==='gsa'?'current bid':h.ship==null?'+ ship':h.ship?'incl. '+money(h.ship)+' ship':'free ship';
+  const conf=h.refLabel?h.refLabel:h.manual?'your value':h.n?h.n+' similar listings'+(h.spread>.6?', prices vary a lot':''):'no close comparables';
+  const est=deal?`Usually <b>${money(h.est)}</b> · flip <span class="up">+${money(h.profit)}</span><br><span class="faint">${esc(conf)}</span>`:`<span class="faint">Too unusual to price automatically. Check sold prices.</span>`;
+  const tags=h.sig.map(([t,c])=>`<span class="tag ${c}">${esc(t)}</span>`).join('')+(h.ai.judge?`<span class="tag ai">Comp Check: ${h.ai.judge.kept} of ${h.ai.judge.of} match</span>`:'');
+  const comps=h.comps&&h.comps.length?`<details class="why"><summary>Why this value</summary>
+    <ul class="comps">${h.comps.map(c=>`<li class="${c.cut?'cut':''}"><b>${money(c.p)}</b><span>${esc(c.t)}</span></li>`).join('')}</ul>
+    <p class="hint">Middle asking price ${money(h.ask)} × ${S.set.factor} = ${money(h.est)}${h.ai.judge&&h.ai.judge.note?'<br>Comp Check: '+esc(h.ai.judge.note):''}</p></details>`:'';
+  const busy=aiBusy[h.id];
+  const aib=`<div class="aibar"><button data-ai="sight" data-id="${esc(h.id)}">${busy==='sight'?'<span class="spin"></span>':I.eye}Second Sight</button>${h.comps&&h.comps.length>=3?`<button data-ai="judge" data-id="${esc(h.id)}">${busy==='judge'?'<span class="spin"></span>':I.check}Comp Check</button>`:''}<button data-ai="lot" data-id="${esc(h.id)}">${busy==='lot'?'<span class="spin"></span>':I.grid}Break the lot</button></div>`;
+  return`<article class="card hit ${h.fade?'faded':''}">
+   <div class="hit-top"><span class="src ${h.src}">${esc(SRC[h.src])}</span><span>·</span><span>${esc(h.watch)}</span><span class="sp"></span><span class="mono">${ago(h.found)}</span></div>
+   <div class="hit-main">${phHTML(h,'ph')}<div style="min-width:0"><p class="ttl">${esc(h.title)}</p>
+     <div class="nums"><span class="price">${money(h.total)}<small>${shipTxt}</small></span>${off}</div>
+     <div class="est">${est}</div></div></div>
+   ${deal?ruler(h):''}
+   <div class="tags">${tags}</div>
+   ${comps}${h.ai.sight?sightHTML(h.ai.sight):''}${h.ai.lot?lotHTML(h.ai.lot,h.total):''}${h.aiErr?`<div class="aip"><p class="muted">AI: ${esc(h.aiErr)}</p></div>`:''}
+   ${aib}
+   <div class="acts"><a class="btn pri" href="${esc(h.url)}" target="_blank" rel="noopener">Open on ${esc(SRC[h.src].split(' ')[0])}</a>
+     <a class="btn" href="${soldUrl(h.title)}" target="_blank" rel="noopener">Sold</a>
+     <button class="btn ${h.status==='saved'?'ic on':''}" style="width:auto" data-act="saved" data-id="${esc(h.id)}">${I.star}${h.status==='saved'?'Saved':'Save'}</button>
+     <button class="btn ic" data-act="passed" data-id="${esc(h.id)}" aria-label="Pass">${I.x}</button></div>
+  </article>`;
+}
+const aiBusy={};
+function renderFeed(){
+  const c={new:0,saved:0,passed:0,all:S.hits.length};S.hits.forEach(h=>c[h.status]=(c[h.status]||0)+1);
+  $('feedChips').innerHTML=[['new','New'],['saved','Saved'],['passed','Passed'],['all','All']].map(([k,l])=>`<button class="chip ${feedFilter===k?'on':''}" data-f="${k}">${l} <i>${c[k]||0}</i></button>`).join('');
+  $('nb').hidden=!c.new;$('nb').textContent=c.new;
+  const fresh=S.hits.filter(h=>h.status==='new'&&h.kind==='deal');
+  $('kNew').textContent=c.new;
+  $('kBest').textContent=fresh.length?'−'+Math.round(Math.max(...fresh.map(h=>h.disc))*100)+'%':'—';
+  $('kFlip').textContent=fresh.length?'+'+money(Math.max(...fresh.map(h=>h.profit))):'—';
+  const list=S.hits.filter(h=>feedFilter==='all'||h.status===feedFilter);
+  if(!list.length){
+    const none=!S.watches.length;
+    $('feed').innerHTML=`<div class="card empty" style="margin-top:12px"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="26" opacity=".4"/><circle cx="32" cy="32" r="15" opacity=".6"/><path d="M32 32L50 14" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="currentColor"/></svg>
+      <h3>${none?'No watches yet':feedFilter==='new'?(armed?'Watching quietly':'Radar is off'):'Nothing here'}</h3>
+      <p>${none?'Add a watch to tell the radar what to look for.':feedFilter==='new'?(armed?'Hits land here the moment something is listed well under value.':'Tap Arm to scan on a loop, or Scan for one pass.'):'Hits you mark show up here.'}</p>
+      ${none?'<button class="btn pri" data-goto="watch">Add a watch</button>':feedFilter==='new'&&!armed?'<button class="btn sig" id="emptyArm">Arm the radar</button>':''}</div>`;
+    return;
+  }
+  $('feed').innerHTML=list.slice(0,80).map(hitHTML).join('');
+}
+$('feedChips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){feedFilter=b.dataset.f;renderFeed()}};
+$('feed').addEventListener('click',async e=>{
+  if(e.target.id==='emptyArm')return setArmed(true);
+  const g=e.target.closest('[data-goto]');if(g)return go(g.dataset.goto);
+  const b=e.target.closest('[data-act]');
+  if(b){const h=S.hits.find(x=>x.id===b.dataset.id);if(!h)return;const to=b.dataset.act;h.status=h.status===to?'new':to;
+    if(to==='saved'&&h.status==='saved')addFind(h);save();renderFeed();return}
+  const a=e.target.closest('[data-ai]');if(!a||!aiReady())return;
+  const h=S.hits.find(x=>x.id===a.dataset.id);if(!h||aiBusy[h.id])return;
+  aiBusy[h.id]=a.dataset.ai;h.aiErr='';renderFeed();
+  try{
+    if(a.dataset.ai==='sight')h.ai.sight=await secondSight({title:h.title,price:h.total,src:SRC[h.src],est:h.est,desc:h.desc,images:h.img?[h.img]:[]});
+    if(a.dataset.ai==='judge'){await compJudge(h,false);toast(h.fade?'Comp Check: not a deal once bad comparables are removed':'Comp Check: still '+Math.round(h.disc*100)+'% under')}
+    if(a.dataset.ai==='lot')h.ai.lot=await lotBreak({title:h.title,desc:h.desc,price:h.total,images:h.img?[h.img]:[]});
+  }catch(err){h.aiErr=err.message}
+  delete aiBusy[h.id];save();renderFeed();
+});
+$('scanNow').onclick=()=>{if(!S.watches.some(w=>w.on)){toast('Add a watch first');return go('watch')}scanAll(true)};
+$('arm').onclick=()=>setArmed(!armed);
+
+/* ================= finds (shared with Classic) ================= */
+const getFinds=()=>{try{return JSON.parse(localStorage.getItem('sh.finds')||'[]')}catch(e){return[]}};
+const putFinds=f=>{try{localStorage.setItem('sh.finds',JSON.stringify(f))}catch(e){toast('Storage is full')}};
+function addFind(h){
+  const f=getFinds();if(f.some(x=>x.hid===h.id))return;
+  f.unshift({id:Date.now().toString(36),hid:h.id,title:h.title,where:SRC[h.src],url:h.url,ask:+h.total.toFixed(2),paid:'',est:h.est?Math.round(h.est):'',sold:'',status:'Watching',
+    notes:(h.kind==='deal'?Math.round(h.disc*100)+'% under, '+(h.refLabel||h.n+' comparables'):'Sleeper')+(h.ai.sight?'\nSecond Sight: '+(h.ai.sight.line||''):''),thumb:h.img||'',score:'',date:today()});
+  putFinds(f);toast('Saved to Finds');
+}
+const FST=['Watching','Bought','Listed','Sold','Passed'];
+function renderFinds(){
+  const f=getFinds(),bought=f.filter(x=>['Bought','Listed','Sold'].includes(x.status)),spent=bought.reduce((s,x)=>s+(+x.paid||+x.ask||0),0),sold=f.filter(x=>x.status==='Sold'),profit=sold.reduce((s,x)=>s+(+x.sold||0)-(+x.paid||+x.ask||0),0);
+  $('fKpis').innerHTML=`<div class="card kpi"><b>${f.length}</b><span>Saved</span></div><div class="card kpi"><b>${money(spent)}</b><span>Spent</span></div><div class="card kpi"><b class="${profit>0?'sig':''}">${money(profit)}</b><span>Profit</span></div>`;
+  $('findList').innerHTML=f.length?f.map(x=>`<div class="card fd">${x.thumb?`<img src="${esc(x.thumb)}" alt="" onerror="this.style.visibility='hidden'">`:`<div class="ph ph-gen">${esc((x.title||'?')[0])}</div>`}
+    <div style="min-width:0"><a class="t" href="${esc(x.url||'#')}" target="_blank" rel="noopener" style="text-decoration:none">${esc(x.title)}</a><div class="m">${esc(x.date)} · ${esc(x.where||'')} · ${money(x.paid||x.ask)}${x.est?' → '+money(x.est):''}</div></div>
+    <select data-fid="${esc(x.id)}">${FST.map(s=>`<option${x.status===s?' selected':''}>${s}</option>`).join('')}</select></div>`).join(''):`<div class="card empty"><h3>No finds yet</h3><p>Tap Save on a hit to keep it here.</p></div>`;
+}
+$('findList').addEventListener('change',e=>{const id=e.target.dataset.fid;if(!id)return;const f=getFinds(),x=f.find(y=>y.id===id);if(x){x.status=e.target.value;putFinds(f);renderFinds()}});
+
+/* ================= watches ================= */
+const PRESETS={
+  ebay:[['US stamps · mint NH','us stamp mint never hinged scott','260'],['Stamp errors','stamp error invert','260'],['PSA 10 rookies','psa 10 rookie','261328'],['Pokémon base holo','pokemon base set holo','183454'],['Morgan dollars','morgan silver dollar','11116'],['Vintage Pyrex','vintage pyrex',''],['Sterling flatware','sterling silver flatware','']],
+  reverb:[['Japan Strat','fender stratocaster japan'],['Boss pedals','boss pedal'],['Roland synths','roland juno'],['Gibson Les Paul','gibson les paul'],['Vintage amps','vintage tube amp']],
+  discogs:[['Blue Note','blue note 1500 series'],['Led Zeppelin I','led zeppelin i turquoise'],['Wu-Tang','wu-tang 36 chambers'],['Prince','prince for you'],['Pink Floyd','dark side of the moon first press']],
+  gsa:[['Fluke meters','fluke','fluke multimeter'],['Tektronix','tektronix','tektronix oscilloscope'],['Snap-on','snap-on','snap on tool box'],['Generators','generator','portable generator'],['Laptops','laptop','laptop lot']]
 };
-function drawApp(a){
-  const s=Math.max(0,Math.min(10,+a.sleeper_score||0));const v=String(a.verdict||'').toLowerCase();
-  const price=+$('#aPrice').value||0;const ord=a.value_if_ordinary||{},rt=a.value_if_right||{};
-  const safe=Math.min(+ord.high||0,+a.max_price||Infinity);
-  const L=x=>(Array.isArray(x)?x:[]).map(i=>`<li>${esc(i)}</li>`).join('');
-  $('#aOut').innerHTML=`<div class="entry">
-   <div class="hd"><div class="dial" style="--s:${s}"><b>${s}</b><small>OF 10</small></div>
-    <div><div class="lbl">Catalog entry</div><h3 style="margin:2px 0 6px">${esc(a.identity||'Unidentified')}</h3><span class="verdict ${v==='pass'?'pass':v==='buy'?'buy':''}">${esc(a.verdict||'—')}</span></div></div>
-   <p class="small" style="margin-top:12px">${esc(a.summary||'')}</p>
-   <div class="vals"><div><div class="lbl">If it's what you hope</div><div class="v">${money(rt.low)}–${money(rt.high)}</div></div><div><div class="lbl">If it's ordinary</div><div class="v">${money(ord.low)}–${money(ord.high)}</div></div></div>
-   <div class="box sans small" style="margin:0 0 10px">${price?`Asking <b>${money(price)}</b>. `:''}Safe bid: up to <b>${money(safe)}</b>, what it's worth if it's ordinary. AI's max: ${money(a.max_price)}.${price&&safe&&price<=safe?' <b style="color:var(--green)">The price is covered even if it\'s ordinary.</b>':''}</div>
-   ${(a.candidates||[]).length?`<div class="lbl">Could be</div>${a.candidates.map(c=>`<div class="cand"><span><b>${esc(c.name)}</b> — ${esc(c.why)}</span><i>${esc(c.confidence)}</i></div>`).join('')}`:''}
-   <p class="small muted" style="margin-top:8px">${esc(a.period||'')}${a.materials?' · '+esc(a.materials):''}</p>
-   ${(a.red_flags||[]).length?`<div class="lbl">Red flags</div><ul>${L(a.red_flags)}</ul>`:''}
-   ${(a.check_next||[]).length?`<div class="lbl">Check next</div><ul>${L(a.check_next)}</ul>`:''}
-   ${(a.comp_searches||[]).length?`<div class="lbl">Sold comparables</div>${a.comp_searches.map(q=>`<div class="var"><div class="q">${esc(q)}</div><div class="plinks">${links(q,['ebaySold','la'])}</div></div>`).join('')}`:''}
-   <p class="small muted sans" style="margin-top:10px">AI appraisals miss things and can be confidently wrong. Treat this as a second opinion.</p>
-   <div class="row"><button class="btn" id="aSave" style="flex:1">Save to Finds</button></div></div>`;
-  $('#aOut').scrollIntoView({behavior:'smooth',block:'start'});
+const HINT={ebay:'New Buy It Now listings, priced against up to 150 live eBay listings of the same thing.',
+  reverb:'New gear listings, priced against live Reverb listings of the same model.',
+  discogs:'Checks the cheapest copy for sale against Discogs\u2019 own suggested price.',
+  gsa:'Live federal surplus auctions. Priced against eBay when your relay is set; otherwise flags lots with few bidders.'};
+let wSrc='ebay',editId=null;
+function drawForm(){
+  [...$('wSrc').children].forEach(b=>b.classList.toggle('on',b.dataset.s===wSrc));
+  document.querySelectorAll('#wForm [data-for]').forEach(el=>el.hidden=!el.dataset.for.split(' ').includes(wSrc));
+  $('wSrcHint').textContent=HINT[wSrc];
+  $('wMinL').textContent=wSrc==='gsa'?'Min bid $':'Min price $';$('wMaxL').textContent=wSrc==='gsa'?'Max bid $':'Max price $';
+  $('wQ').placeholder=PRESETS[wSrc][0][1];
+  $('presets').innerHTML=PRESETS[wSrc].map((p,i)=>`<button class="chip" data-p="${i}">${esc(p[0])}</button>`).join('');
 }
-$('#aOut').addEventListener('click',async e=>{if(e.target.id!=='aSave'||!lastApp)return;
-  let thumb='';if(pics[0]){try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=pics[0]});const s=160/Math.max(img.width,img.height);const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);thumb=c.toDataURL('image/jpeg',.7)}catch(_){}}
-  finds.unshift({id:Date.now().toString(36),title:$('#aTitle').value||lastApp.identity||'Find',where:$('#aWhere').value,url:$('#aUrl').value,ask:$('#aPrice').value,paid:'',est:lastApp.value_if_right&&lastApp.value_if_right.low||'',sold:'',status:'Watching',notes:(lastApp.summary||'')+(lastApp.check_next&&lastApp.check_next.length?'\nCheck: '+lastApp.check_next.join('; '):''),thumb,score:lastApp.sleeper_score,date:new Date().toISOString().slice(0,10)});
-  saveFinds();toast('Saved to Finds')});
-
-/* ---------------- tells ---------------- */
-$('#tellList').innerHTML=TELLS.map(([t,l])=>`<details class="tell"><summary>${esc(t)}</summary><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
-
-/* ---------------- finds ---------------- */
-const STAT=['Watching','Bought','Listed','Sold','Passed'];
-function drawFinds(){
-  const bought=finds.filter(f=>['Bought','Listed','Sold'].includes(f.status));
-  const spent=bought.reduce((s,f)=>s+(+f.paid||0),0),sold=finds.filter(f=>f.status==='Sold');
-  const profit=sold.reduce((s,f)=>s+(+f.sold||0)-(+f.paid||0),0);
-  $('#totals').innerHTML=`<div><div class="lbl">Spent</div><div class="v">${money(spent)}</div></div><div><div class="lbl">Sold</div><div class="v">${sold.length}</div></div><div><div class="lbl">Profit</div><div class="v" style="color:${profit>=0?'var(--green)':'var(--ox)'}">${money(profit)}</div></div>`;
-  $('#findList').innerHTML=finds.length?finds.map(f=>`<div class="tagc find" data-id="${esc(f.id)}" role="button" tabindex="0">${f.thumb?`<img src="${f.thumb}" alt="">`:''}<div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><span class="lot">${esc(f.date)} · ${esc(f.where||'')}</span><span class="status">${esc(f.status)}</span></div>
-   <div class="ttl" style="font-size:17px">${esc(f.title)}</div><div class="small muted sans">${f.paid?'Paid '+money(f.paid):f.ask?'Asking '+money(f.ask):''}${f.est?' · est. '+money(f.est):''}${f.status==='Sold'&&f.sold?' · sold '+money(f.sold):''}${f.score!=null&&f.score!==''?' · score '+esc(f.score)+'/10':''}</div></div></div>`).join(''):'<div class="box small sans">Nothing yet. Save an appraisal, or add a find by hand.</div>';
+$('wSrc').onclick=e=>{const b=e.target.closest('[data-s]');if(b){wSrc=b.dataset.s;drawForm()}};
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRESETS[wSrc][b.dataset.p];$('wName').value=p[0];$('wQ').value=p[1];
+  if(wSrc==='ebay')$('wCat').value=p[2]||'';if(wSrc==='gsa')$('wCompQ').value=p[2]||''};
+function fillForm(w){
+  editId=w?w.id:null;if(w){wSrc=w.src}drawForm();$('wfTitle').textContent=w?'Edit watch':'New watch';
+  $('wQ').value=w?.q||'';$('wName').value=w?.name||'';$('wMin').value=w?.min||'';$('wMax').value=w?.max||'';$('wCat').value=w?.cat||'';
+  $('wVal').value=w?.val||'';$('wVal2').value=w?.val||'';$('wCompQ').value=w?.compQ||'';$('wMust').value=w?.must||'';$('wSkip').value=w?.skip||'';$('wTypo').checked=w?!!w.typo:true;
+  if(w)$('wForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
-let editing=null;
-function openFind(f){editing=JSON.parse(JSON.stringify(f));$('#fSheet').hidden=false;document.body.style.overflow='hidden';
-  const fld=(k,l,t,ex)=>`<label class="f" style="margin-top:10px"><span>${l}</span><input type="${t}" data-f="${k}" value="${esc(editing[k])}" ${ex||''}></label>`;
-  $('#fBody').innerHTML=`${editing.thumb?`<img src="${editing.thumb}" alt="" style="width:120px;border:1px solid var(--rule)">`:''}
-   ${fld('title','What it is','text')}
-   <div class="grid2">${fld('ask','Asking $','number','inputmode="decimal"')}${fld('paid','Paid $','number','inputmode="decimal"')}</div>
-   <div class="grid2">${fld('est','Estimated value $','number','inputmode="decimal"')}${fld('sold','Sold for $','number','inputmode="decimal"')}</div>
-   <label class="f" style="margin-top:10px"><span>Status</span><select data-f="status">${STAT.map(s=>`<option${editing.status===s?' selected':''}>${s}</option>`).join('')}</select></label>
-   ${fld('where','Where','text')}${fld('url','Link','url')}
-   <label class="f" style="margin-top:10px"><span>Notes</span><textarea data-f="notes">${esc(editing.notes)}</textarea></label>
-   ${editing.url?`<p><a href="${esc(editing.url)}" target="_blank" rel="noopener">Open listing ↗</a></p>`:''}
-   <div class="row" style="margin-top:14px">${links(editing.title||'',['ebaySold','la'])}</div>
-   ${finds.some(x=>x.id===editing.id)?'<div class="row" style="margin-top:18px"><button class="btn ghost" id="fDel">Delete</button></div>':''}`}
-$('#fBody').addEventListener('input',e=>{const k=e.target.dataset.f;if(k&&editing)editing[k]=e.target.value});
-$('#fBody').addEventListener('click',e=>{if(e.target.id==='fDel'){finds=finds.filter(x=>x.id!==editing.id);saveFinds();closeFind();drawFinds()}});
-function closeFind(){$('#fSheet').hidden=true;document.body.style.overflow='';editing=null}
-$('#fClose').onclick=closeFind;
-$('#fSave').onclick=()=>{const i=finds.findIndex(x=>x.id===editing.id);if(i>=0)finds[i]=editing;else finds.unshift(editing);saveFinds();closeFind();drawFinds();toast('Saved')};
-$('#fNew').onclick=()=>openFind({id:Date.now().toString(36),title:'',where:'',url:'',ask:'',paid:'',est:'',sold:'',status:'Watching',notes:'',thumb:'',score:'',date:new Date().toISOString().slice(0,10)});
-$('#findList').onclick=e=>{const c=e.target.closest('.find');if(c){const f=finds.find(x=>x.id===c.dataset.id);if(f)openFind(f)}};
-$('#bkOut').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'sleeperhunter',v:1,finds})],{type:'application/json'}));a.download='sleeperhunter-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
-$('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.finds))throw 0;const have=new Set(finds.map(x=>x.id));j.finds.forEach(x=>{if(!have.has(x.id))finds.push(x)});saveFinds();drawFinds();toast('Restored')}catch(_){toast('Not a Sleeper Hunter backup')}e.target.value=''};
+$('wClear').onclick=()=>fillForm(null);
+$('wSave').onclick=()=>{
+  const q=$('wQ').value.trim();if(!q)return toast('Type what to search for');
+  const d={src:wSrc,q,name:$('wName').value.trim()||q,min:$('wMin').value.trim(),max:$('wMax').value.trim(),cat:wSrc==='ebay'?$('wCat').value.trim():'',
+    val:(wSrc==='ebay'?$('wVal'):$('wVal2')).value.trim(),compQ:wSrc==='gsa'?$('wCompQ').value.trim():'',must:$('wMust').value.trim(),skip:$('wSkip').value.trim(),typo:wSrc==='ebay'&&$('wTypo').checked};
+  if(editId){const w=S.watches.find(x=>x.id===editId);if(w.q!==d.q||w.src!==d.src||w.cat!==d.cat||w.compQ!==d.compQ){delete S.pools[w.id];delete S.seen[w.id];delete S.disc[w.id];w.primed=false}Object.assign(w,d)}
+  else S.watches.push({id:'w'+Date.now().toString(36),on:true,...d});
+  save();fillForm(null);renderWatches();toast('Watch saved');
+};
+function renderWatches(){
+  $('watchList').innerHTML=S.watches.length?S.watches.map(w=>`<div class="card wl"><div class="wl-h"><div style="flex:1;min-width:0"><span class="src ${w.src}">${esc(SRC[w.src])}</span><h3>${esc(w.name||w.q)}</h3></div><input type="checkbox" class="tog" data-tog="${w.id}" ${w.on?'checked':''} aria-label="On"></div>
+    <div class="meta">“${esc(w.q)}”${w.cat?' · cat '+esc(w.cat):''}${w.min||w.max?' · '+money(+w.min||0)+'–'+(w.max?money(+w.max):'any'):''}${w.val?' · value '+money(+w.val):''}${w.compQ?' · priced as “'+esc(w.compQ)+'”':''}${w.typo?' · + misspellings':''}</div>
+    <div class="meta">${w.last?'checked '+ago(w.last)+' ago · '+(w.lastN??0)+' listings':'not checked yet'}${S.pools[w.id]?' · '+S.pools[w.id].items.length+' comparables':''}</div>
+    ${w.err?`<div class="meta" style="color:var(--hot)">${esc(w.err)}</div>`:''}
+    <div class="g3"><button class="btn sm" data-edit="${w.id}">Edit</button><button class="btn sm" data-pool="${w.id}">Refresh comps</button><button class="btn sm ghost" data-del="${w.id}">Delete</button></div></div>`).join('')
+    :`<div class="card empty"><h3>No watches</h3><p>Pick a marketplace below and tap a preset to start.</p></div>`;
+}
+$('watchList').addEventListener('click',async e=>{
+  const t=e.target,id=t.dataset.tog||t.dataset.edit||t.dataset.del||t.dataset.pool;const w=S.watches.find(x=>x.id===id);if(!w)return;
+  if(t.dataset.tog){w.on=t.checked;save()}
+  if(t.dataset.del&&confirm('Delete the watch “'+(w.name||w.q)+'”?')){S.watches=S.watches.filter(x=>x!==w);delete S.pools[id];delete S.seen[id];delete S.disc[id];save();renderWatches()}
+  if(t.dataset.edit)fillForm(w);
+  if(t.dataset.pool){if(w.src==='discogs'){delete S.disc[id];save();return toast('Releases will reload on the next scan')}
+    t.innerHTML='<span class="spin"></span>';try{const q=w.src==='gsa'?w.compQ:w.q;if(!q)throw new Error('Add an eBay search to price it first');const p=await poolFor(w.id,q,w.src==='reverb'?'reverb':'ebay',w,true);save();toast(p.length+' comparables loaded')}catch(err){toast(err.message)}renderWatches()}
+});
 
-/* ---------------- boot ---------------- */
-drawChips();drawMakers();drawDaily(false);saveFinds();
-const h0=location.hash.slice(1);if(['appraise','tells','finds'].includes(h0))go(h0);
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['hunt','appraise','tells','finds'].includes(v))go(v)});
+/* ================= lab ================= */
+let lpics=[];
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+$('lPics').onchange=async e=>{for(const f of[...e.target.files].slice(0,4-lpics.length)){try{lpics.push(await shrink(f,1200,.84))}catch(err){toast("Couldn't read one photo")}}e.target.value='';drawThumbs()};
+function drawThumbs(){$('lThumbs').innerHTML=lpics.map((p,i)=>`<div><img src="${p}" alt=""><button data-rm="${i}" aria-label="Remove">×</button></div>`).join('');$('lDrop').hidden=lpics.length>=4}
+$('lThumbs').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){lpics.splice(+b.dataset.rm,1);drawThumbs()}};
+async function labRun(kind){
+  if(!aiReady())return;
+  const title=$('lTitle').value.trim(),desc=$('lDesc').value.trim(),price=+$('lPrice').value||0;
+  if(!title&&!desc&&!lpics.length)return toast('Add a title, description or photos first');
+  const btn=kind==='sight'?$('lSight'):$('lBreak');btn.disabled=true;
+  $('labOut').innerHTML=`<div class="aip" style="margin:14px 0"><span class="spin"></span> ${kind==='sight'?'Looking at the photos…':'Splitting the lot and pricing each piece…'}</div>`;
+  try{
+    if(kind==='sight')$('labOut').innerHTML=sightHTML(await secondSight({title,price,src:$('lWhere').value,desc,images:lpics}));
+    else $('labOut').innerHTML=lotHTML(await lotBreak({title,desc,price,images:lpics}),price);
+    $('labOut').firstElementChild.style.margin='14px 0';
+  }catch(e){$('labOut').innerHTML=`<div class="aip" style="margin:14px 0"><p>${esc(e.message)}</p></div>`}
+  btn.disabled=false;
+}
+$('lSight').onclick=()=>labRun('sight');$('lBreak').onclick=()=>labRun('lot');
+
+/* ================= settings ================= */
+const NUM=[['sDisc','minDisc'],['sProfit','minProfit'],['sInt','interval'],['sComps','minComps'],['sFactor','factor'],['sFee','fee'],['sShip','shipOut'],['sPoolHrs','poolHrs']];
+const TXT=[['sWorker','worker'],['sKey','key'],['sGsa','gsaKey'],['sDiscogs','discogs'],['sExcl','excl']];
+const BOOL=[['sDemo','demo'],['sUS','usOnly'],['sSleep','sleepers'],['sSound','sound'],['sWake','wake']];
+function renderSettings(){
+  NUM.forEach(([el,k])=>$(el).value=S.set[k]);TXT.forEach(([el,k])=>$(el).value=S.set[k]);BOOL.forEach(([el,k])=>$(el).checked=!!S.set[k]);
+  const a=S.set.ai;[...$('sProv').children].forEach(b=>b.classList.toggle('on',b.dataset.p===a.provider));
+  $('sAiKey').value=a.key;$('sAiKey').placeholder=a.provider==='anthropic'?'sk-ant-…':'sk-or-…';$('sModel').value=a.model;$('sAutoJudge').checked=!!a.autoJudge;$('sCap').value=a.cap;
+  $('modelList').innerHTML=MODELS[a.provider].map(m=>`<option value="${m}">`).join('');
+  $('aiUse').textContent=`AI calls today: ${S.aiUse.day===today()?S.aiUse.n:0} of ${a.cap}.`;
+  $('demoBar').hidden=!S.set.demo;
+  $('stGsa').textContent=S.set.gsaKey?'key saved':'using DEMO_KEY';$('stDiscogs').textContent=S.set.discogs?'token saved':'needs token';$('stEbay').textContent=S.set.worker?'relay saved':'needs relay';
+  const c=S.calls,n=k=>c[k]&&c[k].day===today()?c[k].n:0;
+  $('usage').textContent=`${S.watches.length} watches · ${S.hits.length} hits stored · calls today: eBay ${n('ebay')} of about 5,000, Reverb ${n('reverb')}, Discogs ${n('discogs')}, GSA ${n('gsa')} of 1,000 an hour.`;
+}
+NUM.forEach(([el,k])=>$(el).addEventListener('change',()=>{const v=+$(el).value;if(!isNaN(v)&&$(el).value!==''){S.set[k]=v;save()}renderSettings();if(k==='interval'&&armed)setArmed(true)}));
+TXT.forEach(([el,k])=>$(el).addEventListener('change',()=>{S.set[k]=$(el).value.trim();if(k==='worker'||k==='key')S.route={};save();renderSettings()}));
+BOOL.forEach(([el,k])=>$(el).addEventListener('change',()=>{S.set[k]=$(el).checked;if(k==='demo'){S.pools={};S.seen={};S.disc={};S.watches.forEach(w=>{w.primed=false;w.err=''});gsaCache=null}save();renderSettings()}));
+$('sProv').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=S.set.ai;if(a.provider!==b.dataset.p){a.provider=b.dataset.p;a.model=MODELS[a.provider][0];a.key=''}save();renderSettings()};
+$('sAiKey').onchange=e=>{S.set.ai.key=e.target.value.trim();save()};
+$('sModel').onchange=e=>{S.set.ai.model=e.target.value.trim()||MODELS[S.set.ai.provider][0];save();renderSettings()};
+$('sAutoJudge').onchange=e=>{S.set.ai.autoJudge=e.target.checked;save()};
+$('sCap').onchange=e=>{const v=+e.target.value;if(v>0)S.set.ai.cap=v;save();renderSettings()};
+document.querySelectorAll('[data-test]').forEach(b=>b.onclick=async()=>{
+  const s=b.dataset.test,st={reverb:'stReverb',gsa:'stGsa',discogs:'stDiscogs',ebay:'stEbay'}[s];const lab=$(st);lab.className='st';lab.innerHTML='<span class="spin"></span>';
+  try{
+    let msg;
+    if(s==='reverb'){const j=await getJSON('https://api.reverb.com/api/listings?per_page=1&query=guitar','reverb');msg=(j.total||j.listings?.length||0)+' listings · '+S.route.reverb}
+    if(s==='gsa'){gsaCache=null;const a=await gsaAll();msg=a.length+' live lots · '+S.route.gsa}
+    if(s==='discogs'){if(!S.set.discogs)throw new Error('Paste your token first');const j=await getJSON('https://api.discogs.com/database/search?type=release&per_page=1&q=miles%20davis&token='+encodeURIComponent(S.set.discogs),'discogs');msg='works · '+S.route.discogs}
+    if(s==='ebay'){if(!S.set.worker)throw new Error('Paste your relay URL first');const r=await fetch(relayBase()+'/ping',{headers:relayHeaders()});const j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP '+r.status);msg=j.v===2?'relay v2 OK':'old relay: update worker.js';if(/no eBay/.test(j.msg||''))msg+=', no eBay keys'}
+    lab.className='st ok';lab.textContent='✓ '+msg;save();
+  }catch(e){lab.className='st bad';lab.textContent='✗ failed';toast(e.message)}
+});
+$('sNotif').onclick=async()=>{if(!('Notification' in window))return toast('No notifications here. On an iPhone, add the app to your Home Screen first.');const p=await Notification.requestPermission();toast('Notifications: '+p);beep()};
+$('sExport').onclick=()=>{const data={app:'sleeperhunter2',set:{...S.set,key:'',discogs:'',gsaKey:'',ai:{...S.set.ai,key:''}},watches:S.watches,hits:S.hits.filter(h=>h.status==='saved'),finds:getFinds()};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='sleeperhunter-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('sImport').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());
+  if(j.watches)S.watches=j.watches.map(w=>({...w,src:w.src||'ebay',primed:false}));
+  if(j.set){const keep={key:S.set.key,discogs:S.set.discogs,gsaKey:S.set.gsaKey,aiKey:S.set.ai.key};S.set=Object.assign(S.set,j.set,{key:keep.key,discogs:keep.discogs,gsaKey:keep.gsaKey});S.set.ai=Object.assign(defaults().set.ai,j.set.ai||{},{key:keep.aiKey})}
+  if(Array.isArray(j.hits))j.hits.forEach(h=>{if(!S.hits.some(x=>x.id===h.id))S.hits.push(h)});
+  if(Array.isArray(j.finds)){const f=getFinds(),have=new Set(f.map(x=>x.id));j.finds.forEach(x=>{if(!have.has(x.id))f.push(x)});putFinds(f)}
+  save();renderAll();toast('Restored')}catch(err){toast('That file isn\u2019t a Sleeper Hunter backup')}e.target.value=''};
+$('sClear').onclick=()=>{if(confirm('Clear every hit except saved ones?')){S.hits=S.hits.filter(h=>h.status==='saved');save();renderFeed();renderSettings()}};
+
+/* ================= tabs ================= */
+const VIEWS=['radar','watch','lab','finds','set'];
+function go(v){if(!VIEWS.includes(v))v='radar';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  if(v==='finds')renderFinds();if(v==='set')renderSettings();if(v==='watch')renderWatches();window.scrollTo(0,0);history.replaceState(null,'','#'+v)}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
+function renderAll(){renderFeed();renderWatches();renderSettings();drawForm()}
+renderAll();fillForm(null);setStatus();
+go(location.hash.slice(1)||'radar');
+// expose a tiny hook for testing
+window.__sh={S,scanAll,save};
+})();
 </script>
 </body>
 </html>

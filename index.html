@@ -155,11 +155,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--sig);outline-offset
 .est .up{color:var(--sig);font-weight:650}
 
 /* the ruler */
-.ruler{margin:14px 14px 2px;position:relative;height:42px}
+.ruler{margin:24px 14px 2px;position:relative;height:42px}
 .rl-track{position:absolute;left:0;right:0;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sig-soft),var(--s3) 45%,var(--s3))}
 .rl-tick{position:absolute;top:11px;width:2px;height:14px;border-radius:1px;background:var(--t3);opacity:.75;transform:translateX(-1px)}
 .rl-med{position:absolute;top:6px;width:2px;height:24px;background:var(--t1);transform:translateX(-1px);border-radius:1px}
-.rl-med::after{content:attr(data-l);position:absolute;top:-1px;left:6px;font:600 10px/1 var(--mono);color:var(--t2);white-space:nowrap}
+.rl-med::after{content:attr(data-l);position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:600 10px/1 var(--mono);color:var(--t2);white-space:nowrap}
 .rl-you{position:absolute;top:10px;width:16px;height:16px;border-radius:50%;background:var(--sig);transform:translateX(-8px);box-shadow:0 0 0 4px var(--sig-soft),0 0 18px var(--sig)}
 .rl-lab{position:absolute;top:31px;font:500 10.5px/1 var(--mono);color:var(--t3)}
 .rl-lab.r{right:0}.rl-lab.l{left:0}
@@ -556,7 +556,8 @@ function shapeEbay(it){
 function shapeReverb(l){
   const price=parseFloat(l.price?.amount??l.buyer_price?.amount??NaN);
   const ph=(l.photos&&l.photos[0]&&l.photos[0]._links)||{};
-  return{src:'reverb',id:'r'+l.id,title:l.title||[l.make,l.model,l.year].filter(Boolean).join(' '),price,ship:null,total:price,
+  const sh=l.shipping||{},rt=(sh.rates||[]).find(r=>r.region_code==='US')||(sh.rates||[]).find(r=>r.region_code==='XX'),sa=sh.us_rate?.amount??rt?.rate?.amount,ship=sa!=null?parseFloat(sa):sh.free_expedited_shipping?0:null;
+  return{src:'reverb',id:'r'+l.id,title:l.title||[l.make,l.model,l.year].filter(Boolean).join(' '),price,ship,total:price+(ship||0),
     img:ph.large_crop?.href||ph.small_crop?.href||ph.full?.href||l._links?.photo?.href||'',url:l._links?.web?.href||('https://reverb.com/item/'+l.id),
     created:l.published_at||l.created_at||null,seller:l.shop_name||'',fbScore:null,fbPct:null,cond:l.condition?.display_name||'',offer:!!l.offers_enabled};
 }
@@ -632,9 +633,9 @@ function signals(it,w){
   const t=it.title.toLowerCase(),out=[];
   if(/\b(grandpa|grandfather|grandma|estate|attic|basement|barn|storage unit|found|inherited|old collection|unsearched|no idea|don'?t know|not sure|as is|untested)\b/.test(t))out.push(['Estate or unsure seller','good']);
   if(it.fbScore!=null&&it.fbScore<25)out.push(['New seller · '+it.fbScore+' feedback','good']);
-  if(it.title&&(it.title===it.title.toLowerCase()||it.title.length<28))out.push(['Sloppy title','good']);
+  if(it.title&&/[a-z]{3}/i.test(it.title)&&(it.title===it.title.toLowerCase()||(it.title===it.title.toUpperCase()&&it.title.length>20)))out.push(['Sloppy title','good']);
   if(it.fix)out.push(['Misspelled "'+it.fix[0]+'"','good']);
-  if(it.offer)out.push(['Takes offers','good']);
+  if(it.offer)out.push(['Takes offers',it.src==='ebay'?'good':'']);
   if(it.src==='gsa'){if(it.bidders<=1)out.push([it.bidders?'1 bidder':'No bids yet','good']);if(it.ends&&it.ends-Date.now()<36e5*24&&it.ends>Date.now())out.push(['Ends in '+ago(Date.now()*2-it.ends).replace(/^/,''),'warn'])}
   if(it.src==='gsa')out.push(['Pick-up: '+(it.where||'see lot'),'']);
   if(it.ship==null&&it.src!=='gsa')out.push(['Shipping not shown','warn']);
@@ -745,7 +746,7 @@ async function scanAll(manual){
       setStatus('checking '+(w.name||w.q)+'…',true);
       try{
         const hits=w.src==='discogs'?await scanDiscogs(w):await scanListing(w);
-        w.primed=true;w.last=Date.now();
+        w.primed=true;w.last=Date.now();w.err='';
         for(const h of hits){S.hits.unshift(h);found++;if(!h.fade)alertHit(h)}
       }catch(e){errs.push((w.name||w.q)+': '+e.message);w.err=e.message}
     }
@@ -1074,7 +1075,7 @@ function renderSettings(){
 }
 NUM.forEach(([el,k])=>$(el).addEventListener('change',()=>{const v=+$(el).value;if(!isNaN(v)&&$(el).value!==''){S.set[k]=v;save()}renderSettings();if(k==='interval'&&armed)setArmed(true)}));
 TXT.forEach(([el,k])=>$(el).addEventListener('change',()=>{S.set[k]=$(el).value.trim();if(k==='worker'||k==='key')S.route={};save();renderSettings()}));
-BOOL.forEach(([el,k])=>$(el).addEventListener('change',()=>{S.set[k]=$(el).checked;if(k==='demo'){S.pools={};S.seen={};S.disc={};S.watches.forEach(w=>{w.primed=false;w.err=''});gsaCache=null}save();renderSettings()}));
+BOOL.forEach(([el,k])=>$(el).addEventListener('change',()=>{S.set[k]=$(el).checked;if(k==='demo'){if(!S.set.demo)S.hits=S.hits.filter(h=>!h.demo&&!String(h.id).startsWith('d'));S.pools={};S.seen={};S.disc={};S.watches.forEach(w=>{w.primed=false;w.err=''});gsaCache=null}save();renderSettings()}));
 $('sProv').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=S.set.ai;if(a.provider!==b.dataset.p){a.provider=b.dataset.p;a.model=MODELS[a.provider][0];a.key=''}save();renderSettings()};
 $('sAiKey').onchange=e=>{S.set.ai.key=e.target.value.trim();save()};
 $('sModel').onchange=e=>{S.set.ai.model=e.target.value.trim()||MODELS[S.set.ai.provider][0];save();renderSettings()};
